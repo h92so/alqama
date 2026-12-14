@@ -235,8 +235,8 @@ async function enableSync(){if(!navigator.onLine)return toast('لازم يكون
   const key=Array.from(crypto.getRandomValues(new Uint8Array(21)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,32);
   try{await rpc('pos_create_store',{p_key:key,p_name:'alqama:'+DB.settings.name});DEV.key=key;DEV.rev=0;saveDev();SENT={};OUT=[];save();await flush();await pull();publishMenu();toast('تفعّلت المزامنة ✓');render()}catch(e){DEV.key='';saveDev();toast('ما تفعّلت، جرب مرة ثانية')}}
 let pubT=null;function schedulePublish(){clearTimeout(pubT);pubT=setTimeout(publishMenu,1500)}
-function pubData(){const used=new Set(DB.menu.filter(m=>m.on).map(m=>m.cat));const cats=DB.cats.filter(c=>used.has(c.name));
-  return {at:DB.at,cats:cats.map(c=>({name:c.title||c.name,en:c.en||'',icon:c.icon,mode:c.mode||'auto',img:c.img||''})),items:DB.menu.filter(m=>m.on).map(m=>{const c=DB.cats.find(x=>x.name===m.cat);return {cat:c?(c.title||c.name):m.cat,name:m.name,en:m.en||'',price:m.price}})}}
+function pubData(){const used=new Set(DB.menu.filter(m=>m.on).map(m=>m.cat));const cats=DB.cats.filter(c=>used.has(c.name)&&!c.hidden);
+  return {at:DB.at,cats:cats.map(c=>({name:c.title||c.name,en:c.en||'',icon:c.icon,mode:c.mode||'auto',img:c.img||''})),items:DB.menu.filter(m=>m.on&&cats.some(c=>c.name===m.cat)).map(m=>{const c=DB.cats.find(x=>x.name===m.cat);return {cat:c?(c.title||c.name):m.cat,name:m.name,en:m.en||'',price:m.price}})}}
 let pubState='',pubAt=0;async function publishMenu(){if(!DEV.key)return;if(!navigator.onLine){pubState='err';return schedulePublishLater()}pubState='busy';try{await rpc('pos_publish_menu',{p_key:DEV.key,p_pub:'alqama',p_data:pubData()});pubState='ok';pubAt=Date.now()}catch(e){pubState='err';schedulePublishLater()}if(view==='menu'&&!document.querySelector('.modal'))softRefresh()}
 function schedulePublishLater(){clearTimeout(pubT);pubT=setTimeout(publishMenu,15000)}
 const joinLink=()=>location.origin+location.pathname+'#join='+DEV.key;
@@ -341,8 +341,8 @@ function cartHTML(o){return `<div class="row"><h3 class="grow">${tableName(o.tab
   <button class="gold paybtn" data-act="pay" ${o.items.length?'':'disabled'}>دفع ${nf(orderTotal(o))} د.ع</button>`}
 function vOrder(){
   const o=DB.orders.find(x=>x.id===cur);if(!o||o.status!=='open'){view='tables';return render()}
-  const used=new Set(DB.menu.filter(m=>m.on).map(m=>m.cat));const allCats=[...DB.cats.map(c=>c.name).filter(n=>used.has(n)),...[...used].filter(n=>!catOf(n))];if(catSel!=='all'&&!allCats.includes(catSel))catSel='all';
-  const its=DB.menu.filter(m=>m.on&&(catSel==='all'||m.cat===catSel));
+  const used=new Set(DB.menu.filter(m=>m.on&&!(catOf(m.cat)||{}).hidden).map(m=>m.cat));const allCats=[...DB.cats.map(c=>c.name).filter(n=>used.has(n)),...[...used].filter(n=>!catOf(n))];if(catSel!=='all'&&!allCats.includes(catSel))catSel='all';
+  const its=DB.menu.filter(m=>m.on&&used.has(m.cat)&&(catSel==='all'||m.cat===catSel));
   const qtyOf=id=>sum(o.items.filter(i=>i.id===id),i=>i.qty);
   const n=sum(o.items,i=>i.qty);
   $('#main').innerHTML=`<div class="sell"><div>
@@ -629,10 +629,11 @@ function vMenu(){
   const names=DB.cats.map(c=>c.name);if(mCat!=='all'&&!names.includes(mCat))mCat='all';
   const shown=mCat==='all'?DB.cats:DB.cats.filter(c=>c.name===mCat);
   $('#main').innerHTML=`<div class="ph"><button class="ghost" id="back" style="min-height:40px">→ الإعدادات</button><h2>المنيو</h2><button class="gold" id="addi" style="min-height:40px">+ صنف</button></div>
-  <div class="cats"><button data-mc="all" class="${mCat==='all'?'on':''}">الكل (${DB.menu.length})</button>${DB.cats.map(c=>`<button data-mc="${esc(c.name)}" class="${mCat===c.name?'on':''}"><i class="dot" style="background:${c.color}"></i>${esc(c.name)}</button>`).join('')}<button id="addc" style="border-style:dashed">+ قسم</button></div>
+  <div class="cats"><button data-mc="all" class="${mCat==='all'?'on':''}">الكل (${DB.menu.length})</button>${DB.cats.map(c=>`<button data-mc="${esc(c.name)}" class="${mCat===c.name?'on':''}" style="${c.hidden?'opacity:.55':''}"><i class="dot" style="background:${c.color}"></i>${esc(c.name)}</button>`).join('')}<button id="addc" style="border-style:dashed">+ قسم جديد</button></div>
   ${DEV.key?`<div class="card" style="border-color:var(--ok);padding:10px 12px"><b class="pos">✓ منيو الزبائن (QR) يتحدث تلقائياً</b><div class="muted">${pubState==='ok'?'آخر تحديث وصل '+tm(pubAt):pubState==='err'?'⚠️ آخر محاولة ما وصلت، يعيد لما يرجع النت':'يرفع…'}</div></div>`:`<div class="card" style="border-color:var(--bad)"><b class="neg">⚠️ منيو الزبائن (QR) ما راح يتغير</b><p class="muted" style="margin:4px 0 8px">المزامنة مطفية، فالتغييرات تبقى على هذا الجهاز بس. فعّلها مرة وحدة حتى كل تغيير بالأسعار يوصل للزبائن ولباقي الأجهزة.</p><button class="gold" id="syncnow" style="width:100%">فعّل المزامنة هسه</button></div>`}
   <p class="muted" style="margin:0 0 10px">غيّر السعر مباشرة من الخانة، والعلامة ✓ تخلي الصنف يبين أو يختفي. اضغط ✎ للاسم والصورة والأيقونة. أي تغيير يوصل لكل الأجهزة ولمنيو الـ QR.</p>
-  ${shown.map(c=>{const its=DB.menu.filter(m=>m.cat===c.name);return `<div class="card"><div class="row" style="margin-bottom:4px"><span class="thumb" style="--c:${c.color};width:36px;height:36px"><svg viewBox="0 0 24 24">${CATI[c.icon]||CATI.cocktail}</svg></span><h3 class="grow">${esc(c.name)} <span class="muted">· ${its.length}</span></h3><button class="ghost" data-ce="${esc(c.name)}" style="min-height:38px">✎ القسم</button></div>
+  ${shown.map(c=>{const its=DB.menu.filter(m=>m.cat===c.name);return `<div class="card" style="${c.hidden?'opacity:.6;border-style:dashed':''}"><div class="row"><span class="thumb" style="--c:${c.color};width:36px;height:36px"><svg viewBox="0 0 24 24">${CATI[c.icon]||CATI.cocktail}</svg></span><h3 class="grow">${esc(c.name)} <span class="muted">· ${its.length} صنف${c.hidden?' · مخفي':''}</span></h3></div>
+    <div class="quick" style="margin:8px 0 4px"><label class="row" style="margin:0;color:var(--ink);font-size:14px;flex:1;justify-content:center;border:1px solid var(--line);border-radius:12px;min-height:40px"><input type="checkbox" data-ch="${esc(c.name)}" ${c.hidden?'':'checked'}> يبين</label><button class="ghost" data-ai="${esc(c.name)}">+ صنف</button><button class="ghost" data-ce="${esc(c.name)}">✎ القسم</button></div>
     ${its.map(m=>`<div class="mrow ${m.on?'':'off'}">${thumb(m)}<div class="grow"><b>${esc(m.name)}</b>${m.en?`<div class="muted" style="direction:ltr;text-align:right">${esc(m.en)}</div>`:''}</div><input class="price num" type="number" inputmode="numeric" data-pr="${m.id}" value="${m.price}"><input type="checkbox" data-on="${m.id}" ${m.on?'checked':''} aria-label="يبين"><button class="ghost" data-ie="${m.id}" style="min-height:40px;padding:0 10px">✎</button></div>`).join('')||'<div class="muted">ماكو أصناف بهذا القسم</div>'}</div>`}).join('')}`;
   $('#back').onclick=()=>{view='set';render()};
   if($('#syncnow'))$('#syncnow').onclick=()=>enableSync().then(()=>{view='menu';render()});
@@ -641,6 +642,8 @@ function vMenu(){
   document.querySelectorAll('[data-on]').forEach(i=>i.onchange=()=>{const m=DB.menu.find(x=>x.id===i.dataset.on);m.on=i.checked;save();i.closest('.mrow').classList.toggle('off',!m.on);toast(m.on?'صار يبين':'انخفى')});
   document.querySelectorAll('[data-ie]').forEach(b=>b.onclick=()=>itemSheet(DB.menu.find(x=>x.id===b.dataset.ie)));
   document.querySelectorAll('[data-ce]').forEach(b=>b.onclick=()=>catSheet(catOf(b.dataset.ce)));
+  document.querySelectorAll('[data-ch]').forEach(i=>i.onchange=()=>{const c=catOf(i.dataset.ch);c.hidden=!i.checked;if(!c.hidden)delete c.hidden;save();toast(i.checked?'القسم صار يبين':'القسم انخفى عن الكاشير والمنيو');vMenu()});
+  document.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>{mCat=b.dataset.ai;itemSheet(null)});
   $('#addi').onclick=()=>itemSheet(null);$('#addc').onclick=()=>catSheet(null);
 }
 function itemSheet(m){
@@ -677,6 +680,7 @@ function catSheet(c){
   <label>العنوان بالإنكليزي · اختياري</label><input id="en" value="${esc(c.en||'')}" dir="ltr">
   <label>اللون</label><div class="colors">${PALETTE.map(p=>`<button type="button" data-col="${p}" class="${p===col?'on':''}" style="background:${p}"></button>`).join('')}</div>
   <label>الأيقونة</label>${iconPicker(ic)}
+  <label class="row" style="color:var(--ink);font-size:15px;margin-top:14px"><input id="vis" type="checkbox" ${c.hidden?'':'checked'}> القسم يبين بالكاشير والمنيو</label>
   <label>طريقة العرض بمنيو الـ QR</label><select id="md"><option value="auto" ${c.mode!=='list'?'selected':''}>تلقائي (النكهات بنفس السعر تنجمع)</option><option value="list" ${c.mode==='list'?'selected':''}>قائمة، كل صنف بسعره</option></select>
   <label>صورة القسم بمنيو الـ QR · اختيارية</label><div class="preview" id="pv" style="${img?`background-image:url(${img})`:''}">${img?'':'الصورة الافتراضية'}</div>
   <div class="quick"><button class="ghost" id="up">رفع صورة</button><button class="ghost" id="rm">رجّع الافتراضية</button></div><input id="f" type="file" accept="image/*" hidden>
@@ -692,9 +696,13 @@ function catSheet(c){
     if(!isNew){mm.querySelector('#mu').onclick=()=>mv(-1);mm.querySelector('#md2').onclick=()=>mv(1)}
     mm.querySelector('#ok').onclick=()=>{const name=mm.querySelector('#nm').value.trim();if(!name)return toast('اكتب اسم القسم');if(DB.cats.some(x=>x!==c&&x.name===name))return toast('أكو قسم بنفس الاسم');
       if(!isNew&&name!==c.name)DB.menu.forEach(m=>{if(m.cat===c.name)m.cat=name});
-      Object.assign(c,{name,title:mm.querySelector('#tt').value.trim(),en:mm.querySelector('#en').value.trim(),color:col,icon:ic,mode:mm.querySelector('#md').value});if(img)c.img=img;else delete c.img;
+      Object.assign(c,{name,title:mm.querySelector('#tt').value.trim(),en:mm.querySelector('#en').value.trim(),color:col,icon:ic,mode:mm.querySelector('#md').value});if(mm.querySelector('#vis').checked)delete c.hidden;else c.hidden=true;if(img)c.img=img;else delete c.img;
       if(isNew)DB.cats.push(c);save();closeModal();mCat=name;toast('انحفظ القسم');vMenu()};
-    if(!isNew)mm.querySelector('#del').onclick=()=>{if(DB.menu.some(m=>m.cat===c.name))return toast('انقل أو احذف أصناف القسم أول');DB.cats=DB.cats.filter(x=>x!==c);save();closeModal();mCat='all';vMenu()};
+    if(!isNew)mm.querySelector('#del').onclick=()=>{const n=DB.menu.filter(m=>m.cat===c.name).length;const others=DB.cats.filter(x=>x!==c);
+      if(!n){DB.cats=others;save();closeModal();mCat='all';toast('انحذف القسم');return vMenu()}
+      modal(`<h2>حذف قسم «${esc(c.name)}»</h2><p>بيه ${n} صنف. شنو تريد تسوي بيهم؟</p>${others.length?`<label>انقلهم إلى</label><select id="to">${others.map(x=>`<option>${esc(x.name)}</option>`).join('')}</select><div class="bar"><button class="gold" id="mv">انقل الأصناف واحذف القسم</button></div>`:''}<div class="bar"><button class="bad" id="all">احذف القسم وأصنافه</button></div><div class="bar"><button class="ghost" id="x">رجوع</button></div><p class="muted">إذا تريد ترجعه بعدين، الأحسن تخفيه بدل الحذف.</p>`,m2=>{
+        if(others.length)m2.querySelector('#mv').onclick=()=>{const to=m2.querySelector('#to').value;DB.menu.forEach(m=>{if(m.cat===c.name)m.cat=to});DB.cats=others;save();closeModal();mCat=to;toast('انتقلت الأصناف لـ '+to);vMenu()};
+        m2.querySelector('#all').onclick=()=>{DB.menu=DB.menu.filter(m=>m.cat!==c.name);DB.cats=others;save();closeModal();mCat='all';toast('انحذف القسم وأصنافه');vMenu()}},true)};
   },true);
 }
 

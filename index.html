@@ -290,7 +290,7 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
       const cnt={};its.forEach(i=>cnt[i.price]=(cnt[i.price]||0)+1);const mp=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
       const lab=i=>[i.name,i.en||i.name];
       if(c.mode!=='list'&&cnt[mp]>=3&&cnt[mp]/its.length>=.6){const ch=its.filter(i=>i.price===mp);const w=ch[0].name.split(' ')[0]+' ';const pre=ch.every(i=>i.name.startsWith(w)&&i.name.length>w.length)?w:'';
-        sec.price=mp;sec.chips=ch.map(i=>[i.name.slice(pre.length),i.en||i.name]);const rest=its.filter(i=>i.price!==mp);if(rest.length)sec.rows=rest.map(i=>[...lab(i),i.price])}
+        sec.price=mp;sec.chips=ch.map(i=>[i.name.slice(pre.length),i.en||i.name]);const rest=its.filter(i=>i.price!==mp);if(rest.length)sec.rows=rest.map(i=>[pre&&i.name.startsWith(pre)?i.name.slice(pre.length):i.name,i.en||i.name,i.price])}
       else sec.rows=its.map(i=>[...lab(i),i.price]);return sec}).filter(Boolean)};
     const use=d=>{try{const n=fromPub(d);if(n.length){S=n;render()}}catch(e){}};
     let cached=null;try{cached=JSON.parse(localStorage.getItem('alqama-pub')||'null')}catch(e){}
