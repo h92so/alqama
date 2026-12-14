@@ -374,6 +374,13 @@ nav.tabs button{font-size:15px;gap:3px}nav.tabs svg{width:24px;height:24px}
 /* التوست: إذا أكو نافذة مفتوحة يطلع فوق حتى ما يغطي زر الدفع */
 body:has(.modal) .toast{top:calc(env(safe-area-inset-top) + 14px);bottom:auto}
 .toast{font-size:17px}
+/* الهاتف أولاً 2026-12-14: شاشات ضيقة */
+nav.tabs .ts{display:none}
+@media(max-width:400px){nav.tabs .tl{display:none}nav.tabs .ts{display:inline}nav.tabs button{white-space:nowrap;min-width:0}}
+@media(max-width:380px){header .hchip .hl{display:none}header{gap:6px}}
+@media(max-width:340px){.grid{grid-template-columns:repeat(3,1fr)}header .logo{display:none}}
+@media(max-width:420px){.lines .ln{flex-wrap:wrap;row-gap:4px}.lines .ln .lnname{flex:1 1 100%}.lines .ln .qty{margin-inline-start:auto}}
+
 #printArea{display:none}
 @media print{
   @page{size:58mm auto;margin:0}
@@ -610,10 +617,10 @@ function render(){
   if(!tabs.some(t=>t[0]===view)&&view!=='order'&&view!=='cust'&&view!=='resv'&&view!=='staff'&&view!=='supp'&&view!=='log'&&!(view==='menu'&&can('menu')))view=tabs[0][0];
   const roleN=ROLES[user.role]||'';
   $('#root').innerHTML=`<div class="app"><header><img class="logo" src="icon-192.png" alt=""><div class="brand"><b>${esc(DB.settings.name)}</b><small>${esc(user.name)} · ${roleN}</small></div>
-  ${user.role!=='bar'?`<button class="hchip ${sh?'ok':'warn'}" id="hsh"><i></i>${sh?'الشفت مفتوح':'الشفت مسدود'}</button>`:''}${syncPill()}
+  ${user.role!=='bar'?`<button class="hchip ${sh?'ok':'warn'}" id="hsh"><i></i><span class="hl">الشفت </span>${sh?'مفتوح':'مسدود'}</button>`:''}${syncPill()}
   <button class="hbtn" id="gsearch" aria-label="بحث" title="بحث">${ico('search')}</button><button class="hbtn" id="logout" aria-label="خروج" title="خروج">${ico('out')}</button></header>
   <main id="main"></main></div>
-  <nav class="tabs">${tabs.map(([k,t])=>`<button data-v="${k}" class="${view===k||(view==='order'&&k==='tables')||(view==='menu'&&k==='set')||(view==='cust'&&k===custBack)||(view==='resv'&&k===resvBack)||((view==='staff'||view==='supp')&&k===toolBack)||(view==='log'&&k===logBack)?'on':''}">${ico(k)}${t}</button>`).join('')}</nav>`;
+  <nav class="tabs">${tabs.map(([k,t])=>`<button data-v="${k}" class="${view===k||(view==='order'&&k==='tables')||(view==='menu'&&k==='set')||(view==='cust'&&k===custBack)||(view==='resv'&&k===resvBack)||((view==='staff'||view==='supp')&&k===toolBack)||(view==='log'&&k===logBack)?'on':''}">${ico(k)}<span class="tl">${t}</span><span class="ts">${t.replace(/^ال/,'')}</span></button>`).join('')}</nav>`;
   $('#logout').onclick=()=>{dropEmpty();user=null;cur=null;setPage=null;render()};
   $('#gsearch').onclick=globalSearch;
   if($('#hsh'))$('#hsh').onclick=()=>{dropEmpty();view='shift';cur=null;render()};
