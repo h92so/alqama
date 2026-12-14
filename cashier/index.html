@@ -1094,6 +1094,7 @@ function vSet(){
   on('#addu',()=>{const p=String(Math.floor(1000+Math.random()*9000));pinFind(p).then(async o=>{if(o)return toast('جرّب مرة ثانية');const h=await pinHash(p);S.users.push({id:uid(),name:'موظف جديد',role:'cashier',pin:h});audit('user','إضافة موظف جديد');save();vSet();modal(`<h2>انضاف حساب</h2><p>رمزه: <b class="money" style="font-size:28px">${p}</b></p><p class="muted">حفظه هسه، لأن الرمز ينحفظ مشفر وما يبين بعدين. تگدر تغيره من خانة الرمز.</p><div class="bar"><button class="gold" id="x">تمام</button></div>`)})});
   document.querySelectorAll('[data-ux]').forEach(b=>b.onclick=()=>{if(b.dataset.ux===user.id)return toast('ما تگدر تحذف حسابك');const rest=S.users.filter(u=>u.id!==b.dataset.ux);if(!rest.some(u=>u.role==='manager'))return toast('لازم يبقى مدير');S.users=rest;save();vSet()});
   on('#saveu',async()=>{const nu=readUsers();if(nu.some(u=>u.np&&!/^\d{4}$/.test(u.np)))return toast('كل رمز لازم 4 أرقام');
+    for(const u of nu)if(u.np){if(nu.some(x=>x.id!==u.id&&x.np===u.np)||await pinFind(u.np,x=>x.id!==u.id&&!nu.find(y=>y.id===x.id&&y.np)))return toast('أكو رمزين متشابهين')}
     for(const u of nu){if(u.np)u.pin=await pinHash(u.np);delete u.np}
     if(new Set(nu.map(u=>u.pin)).size!==nu.length)return toast('أكو رمزين متشابهين');if(!nu.some(u=>u.role==='manager'))return toast('لازم يبقى مدير واحد على الأقل');
     S.users=nu;user=nu.find(u=>u.id===user.id)||user;save();toast('انحفظت الحسابات');vSet()});
