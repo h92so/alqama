@@ -145,6 +145,10 @@ nav a svg{width:17px;height:17px;margin-inline-end:6px;flex:none}
 .cat .chips li,.cat .rows li{opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s}
 .cat.in li{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.js .cat,.js .flr,.js .contact,.js .flogo,.cat .stamp,.cat .ban img,.cat li{opacity:1!important;transform:none!important;transition:none!important}}
+.dev{margin-top:26px;padding-top:14px;border-top:1px solid rgba(212,173,92,.18);font-size:13px;color:var(--mute);line-height:1.7}
+.dev b{color:var(--gold2);font-weight:600}
+.dev a{color:var(--gold);text-decoration:none;direction:ltr;unicode-bidi:isolate;display:inline-block;padding:4px 6px;min-height:32px}
+.dev a:hover,.dev a:focus-visible{color:var(--gold2);text-decoration:underline}
 .cur{color:var(--mute);font-size:14px;text-align:center;margin:26px 0 0}
 footer{text-align:center;padding:16px 16px 40px}
 footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2);direction:ltr}
@@ -171,6 +175,7 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
 <footer>
   <img class="flogo" src="logo.svg" alt="شعار كافيه القمة" width="110" height="110" loading="lazy">
   <p>Al-Qama ..<br>More Than Coffee</p>
+  <div class="dev" id="dev"></div>
 </footer>
 
 <script>
@@ -196,8 +201,8 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
     {id:'cold',art:1,ar:'المشروبات الغازية والماء',en:'Soft Drinks & Water',price:500,chips:[['بيبسي','Pepsi'],['سفن أب','7UP'],['راني','Rani'],['ديوو','Dew']],rows:[['ماء','Water',250]]}
   ];
   const ART=`<svg class="art" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="cg" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#2a1f12"/><stop offset="1" stop-color="#070504"/></radialGradient><linearGradient id="cl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f8e8b4"/><stop offset="1" stop-color="#9e7630"/></linearGradient></defs><rect width="320" height="180" fill="url(#cg)"/><path d="M0 128 L320 112 M40 180 L120 116 M210 180 L260 114" stroke="#d4ad5c" stroke-opacity=".18" stroke-width=".8"/><g fill="none" stroke="url(#cl)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="92" y="62" width="34" height="62" rx="5"/><path d="M95 62 q14 -6 28 0 M92 74 h34 M92 112 h34"/><rect x="186" y="62" width="34" height="62" rx="5"/><path d="M189 62 q14 -6 28 0 M186 74 h34 M186 112 h34"/><path d="M148 124 h24 v-52 q0 -10 -6 -16 v-14 h-12 v14 q-6 6 -6 16 z"/><path d="M154 36 h12 M148 88 h24"/><rect x="72" y="114" width="14" height="12" rx="2" transform="rotate(-12 79 120)"/><rect x="230" y="116" width="13" height="11" rx="2" transform="rotate(10 236 121)"/><rect x="132" y="118" width="11" height="9" rx="2"/></g><g fill="#f5e2a8" fill-opacity=".5"><circle cx="100" cy="90" r="1.2"/><circle cx="117" cy="98" r="1"/><circle cx="196" cy="86" r="1.1"/><circle cx="211" cy="100" r="1"/><circle cx="158" cy="80" r="1"/></g></svg>`;
-  const T={ar:{dir:'rtl',cur:'جميع الأسعار بالدينار العراقي',iqd:'دينار',all:'السعر موحّد لكل الأنواع',btn:'English',nav:'الأقسام',q:'ابحث عن مشروب…',none:'ماكو نتيجة، جرّب اسم ثاني',top:'للأعلى',ct:'تواصل معنا',ph:'الهاتف',call:'اتصال',wa:'واتساب',mg:'الإدارة',mgn:'أحمد أبو اليسرى',loc:'الموقع',addr:'العمارة، كورنيش الإسكان، فوق مطعم أسماك الدكتور، قرب مستشفى الطفل',map:'الخريطة'},
-           en:{dir:'ltr',cur:'All prices in Iraqi Dinar (IQD)',iqd:'IQD',all:'Same price for all flavours',btn:'عربي',nav:'Sections',q:'Search the menu…',none:'No results, try another name',top:'Back to top',ct:'Contact us',ph:'Phone',call:'Call',wa:'WhatsApp',mg:'Management',mgn:'Ahmed Abu Al-Yusra',loc:'Location',addr:'Amarah, Al-Iskan Corniche, above Al-Doctor Fish Restaurant, near the Children\'s Hospital',map:'Map'}};
+  const T={ar:{dir:'rtl',cur:'جميع الأسعار بالدينار العراقي',iqd:'دينار',all:'السعر موحّد لكل الأنواع',btn:'English',nav:'الأقسام',q:'ابحث عن مشروب…',none:'ماكو نتيجة، جرّب اسم ثاني',top:'للأعلى',dv:'تصميم وتطوير',dn:'المهندس حسين عبد المنذر',ct:'تواصل معنا',ph:'الهاتف',call:'اتصال',wa:'واتساب',mg:'الإدارة',mgn:'أحمد أبو اليسرى',loc:'الموقع',addr:'العمارة، كورنيش الإسكان، فوق مطعم أسماك الدكتور، قرب مستشفى الطفل',map:'الخريطة'},
+           en:{dir:'ltr',cur:'All prices in Iraqi Dinar (IQD)',iqd:'IQD',all:'Same price for all flavours',btn:'عربي',nav:'Sections',q:'Search the menu…',none:'No results, try another name',top:'Back to top',dv:'Designed & developed by',dn:'Eng. Hussein Abdulmunther',ct:'Contact us',ph:'Phone',call:'Call',wa:'WhatsApp',mg:'Management',mgn:'Ahmed Abu Al-Yusra',loc:'Location',addr:'Amarah, Al-Iskan Corniche, above Al-Doctor Fish Restaurant, near the Children\'s Hospital',map:'Map'}};
   const nf=n=>n.toLocaleString('en-US');
   const icon=id=>`<svg viewBox="0 0 24 24" fill="${id==='water'?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[id]}</svg>`;
   let L='ar';try{L=localStorage.getItem('alqama-lang')||'ar'}catch(e){}
@@ -226,6 +231,7 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
     document.documentElement.lang=L;document.documentElement.dir=t.dir;
     btn.textContent=t.btn;
     document.getElementById('cur').textContent=t.cur;
+    document.getElementById('dev').innerHTML=`${t.dv}: <b>${t.dn}</b><br><a href="https://github.com/h92so">@h92so</a>`;
     document.querySelector('nav').setAttribute('aria-label',t.nav);
     const pr=p=>`<span class="price"><b class="gold">${nf(p)}</b><small>${t.iqd}</small></span>`;
     document.getElementById('nav').innerHTML=S.map(s=>`<a href="#${s.id}">${icon(s.id)}${s[L]}</a>`).join('');
