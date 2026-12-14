@@ -246,7 +246,7 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
     document.getElementById('deco').innerHTML=fr('left:-60px','top:30%',20,300)+fr('right:-70px','top:62%',200,320)+fr('left:-50px','bottom:-30px',-25,260)+bean('right:8%','top:40%',30)+bean('left:6%','top:75%',-20)+bean('right:12%','bottom:8%',60);
   }
   render();
-  if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el)requestAnimationFrame(()=>el.scrollIntoView())}
+  if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el)setTimeout(()=>el.scrollIntoView({behavior:'instant',block:'start'}),200)}
 }
 </script>
 </body>
