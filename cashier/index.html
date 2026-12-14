@@ -213,7 +213,7 @@ let syncState='',flushT=null,pulling=false;
 async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text()||r.status);return r.json()}
 function scheduleFlush(){clearTimeout(flushT);flushT=setTimeout(flush,400)}
 function setSync(st){syncState=st;const el=$('#sync');if(el)el.outerHTML=syncPill()}
-const syncPill=()=>DEV.key?`<span id="sync" class="pill ${syncState==='off'?'bad':'ok'}">${syncState==='off'?'بدون نت':syncState==='busy'?'يرفع…':'متزامن'}</span>`:'<span id="sync"></span>';
+const syncPill=()=>DEV.key?`<span id="sync" class="pill ${syncState==='off'?'bad':'ok'}">${syncState==='off'?'بدون نت':syncState==='busy'?'يرفع…':'متزامن'}</span>`:'<span id="sync" class="pill bad">جهاز واحد</span>';
 async function flush(){if(!DEV.key||!OUT.length||!navigator.onLine)return;const batch=OUT.slice(0,200);
   try{setSync('busy');await rpc('pos_push',{p_key:DEV.key,p_docs:batch});const sent=new Set(batch);OUT=OUT.filter(x=>!sent.has(x));localStorage.setItem('alqama-out',JSON.stringify(OUT));setSync('ok');if(OUT.length)scheduleFlush()}catch(e){setSync('off')}}
 async function pull(){
@@ -237,7 +237,8 @@ async function enableSync(){if(!navigator.onLine)return toast('لازم يكون
 let pubT=null;function schedulePublish(){clearTimeout(pubT);pubT=setTimeout(publishMenu,1500)}
 function pubData(){const used=new Set(DB.menu.filter(m=>m.on).map(m=>m.cat));const cats=DB.cats.filter(c=>used.has(c.name));
   return {at:DB.at,cats:cats.map(c=>({name:c.title||c.name,en:c.en||'',icon:c.icon,mode:c.mode||'auto',img:c.img||''})),items:DB.menu.filter(m=>m.on).map(m=>{const c=DB.cats.find(x=>x.name===m.cat);return {cat:c?(c.title||c.name):m.cat,name:m.name,en:m.en||'',price:m.price}})}}
-async function publishMenu(){if(!DEV.key||!navigator.onLine)return;try{await rpc('pos_publish_menu',{p_key:DEV.key,p_pub:'alqama',p_data:pubData()})}catch(e){}}
+let pubState='',pubAt=0;async function publishMenu(){if(!DEV.key)return;if(!navigator.onLine){pubState='err';return schedulePublishLater()}pubState='busy';try{await rpc('pos_publish_menu',{p_key:DEV.key,p_pub:'alqama',p_data:pubData()});pubState='ok';pubAt=Date.now()}catch(e){pubState='err';schedulePublishLater()}if(view==='menu'&&!document.querySelector('.modal'))softRefresh()}
+function schedulePublishLater(){clearTimeout(pubT);pubT=setTimeout(publishMenu,15000)}
 const joinLink=()=>location.origin+location.pathname+'#join='+DEV.key;
 async function joinStore(key){
   try{await rpc('pos_pull',{p_key:key,p_since:0})}catch(e){return toast('الرابط مو صحيح أو ماكو نت')}
@@ -629,12 +630,14 @@ function vMenu(){
   const shown=mCat==='all'?DB.cats:DB.cats.filter(c=>c.name===mCat);
   $('#main').innerHTML=`<div class="ph"><button class="ghost" id="back" style="min-height:40px">→ الإعدادات</button><h2>المنيو</h2><button class="gold" id="addi" style="min-height:40px">+ صنف</button></div>
   <div class="cats"><button data-mc="all" class="${mCat==='all'?'on':''}">الكل (${DB.menu.length})</button>${DB.cats.map(c=>`<button data-mc="${esc(c.name)}" class="${mCat===c.name?'on':''}"><i class="dot" style="background:${c.color}"></i>${esc(c.name)}</button>`).join('')}<button id="addc" style="border-style:dashed">+ قسم</button></div>
+  ${DEV.key?`<div class="card" style="border-color:var(--ok);padding:10px 12px"><b class="pos">✓ منيو الزبائن (QR) يتحدث تلقائياً</b><div class="muted">${pubState==='ok'?'آخر تحديث وصل '+tm(pubAt):pubState==='err'?'⚠️ آخر محاولة ما وصلت، يعيد لما يرجع النت':'يرفع…'}</div></div>`:`<div class="card" style="border-color:var(--bad)"><b class="neg">⚠️ منيو الزبائن (QR) ما راح يتغير</b><p class="muted" style="margin:4px 0 8px">المزامنة مطفية، فالتغييرات تبقى على هذا الجهاز بس. فعّلها مرة وحدة حتى كل تغيير بالأسعار يوصل للزبائن ولباقي الأجهزة.</p><button class="gold" id="syncnow" style="width:100%">فعّل المزامنة هسه</button></div>`}
   <p class="muted" style="margin:0 0 10px">غيّر السعر مباشرة من الخانة، والعلامة ✓ تخلي الصنف يبين أو يختفي. اضغط ✎ للاسم والصورة والأيقونة. أي تغيير يوصل لكل الأجهزة ولمنيو الـ QR.</p>
   ${shown.map(c=>{const its=DB.menu.filter(m=>m.cat===c.name);return `<div class="card"><div class="row" style="margin-bottom:4px"><span class="thumb" style="--c:${c.color};width:36px;height:36px"><svg viewBox="0 0 24 24">${CATI[c.icon]||CATI.cocktail}</svg></span><h3 class="grow">${esc(c.name)} <span class="muted">· ${its.length}</span></h3><button class="ghost" data-ce="${esc(c.name)}" style="min-height:38px">✎ القسم</button></div>
     ${its.map(m=>`<div class="mrow ${m.on?'':'off'}">${thumb(m)}<div class="grow"><b>${esc(m.name)}</b>${m.en?`<div class="muted" style="direction:ltr;text-align:right">${esc(m.en)}</div>`:''}</div><input class="price num" type="number" inputmode="numeric" data-pr="${m.id}" value="${m.price}"><input type="checkbox" data-on="${m.id}" ${m.on?'checked':''} aria-label="يبين"><button class="ghost" data-ie="${m.id}" style="min-height:40px;padding:0 10px">✎</button></div>`).join('')||'<div class="muted">ماكو أصناف بهذا القسم</div>'}</div>`}).join('')}`;
   $('#back').onclick=()=>{view='set';render()};
+  if($('#syncnow'))$('#syncnow').onclick=()=>enableSync().then(()=>{view='menu';render()});
   document.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{mCat=b.dataset.mc;vMenu()});
-  document.querySelectorAll('[data-pr]').forEach(i=>i.onchange=()=>{const m=DB.menu.find(x=>x.id===i.dataset.pr);const v=Math.round(+i.value);if(!(v>0)){i.value=m.price;return toast('السعر لازم أكثر من صفر')}m.price=v;save();toast('انحفظ سعر '+m.name+': '+nf(v))});
+  document.querySelectorAll('[data-pr]').forEach(i=>i.onchange=()=>{const m=DB.menu.find(x=>x.id===i.dataset.pr);const v=Math.round(+i.value);if(!(v>0)){i.value=m.price;return toast('السعر لازم أكثر من صفر')}m.price=v;save();toast('انحفظ سعر '+m.name+': '+nf(v)+(DEV.key?' ويوصل للمنيو':' (على هذا الجهاز بس)'))});
   document.querySelectorAll('[data-on]').forEach(i=>i.onchange=()=>{const m=DB.menu.find(x=>x.id===i.dataset.on);m.on=i.checked;save();i.closest('.mrow').classList.toggle('off',!m.on);toast(m.on?'صار يبين':'انخفى')});
   document.querySelectorAll('[data-ie]').forEach(b=>b.onclick=()=>itemSheet(DB.menu.find(x=>x.id===b.dataset.ie)));
   document.querySelectorAll('[data-ce]').forEach(b=>b.onclick=()=>catSheet(catOf(b.dataset.ce)));
@@ -753,7 +756,7 @@ const printReceipt=(o,pre)=>doPrint(receiptLines(o,pre));
 const printShift=s=>doPrint(shiftLines(s));
 
 /* ========== تشغيل ========== */
-(async()=>{await hashOldPins();if(location.hash.startsWith('#join=')){const k=location.hash.slice(6);modal(`<h2>ربط هذا الجهاز بالكافيه؟</h2><p>المنيو والطلبات تنجاب من السحابة، والبيانات القديمة اللي على هذا الجهاز تنشال منه.</p><div class="bar"><button class="gold" id="ok">اربط</button><button class="ghost" id="x">لا</button></div>`,m=>m.querySelector('#ok').onclick=()=>{closeModal();joinStore(k)})}render();pull()})();
+(async()=>{await hashOldPins();if(location.hash.startsWith('#join=')){const k=location.hash.slice(6);modal(`<h2>ربط هذا الجهاز بالكافيه؟</h2><p>المنيو والطلبات تنجاب من السحابة، والبيانات القديمة اللي على هذا الجهاز تنشال منه.</p><div class="bar"><button class="gold" id="ok">اربط</button><button class="ghost" id="x">لا</button></div>`,m=>m.querySelector('#ok').onclick=()=>{closeModal();joinStore(k)})}render();pull();if(DEV.key)schedulePublish()})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
