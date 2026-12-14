@@ -436,6 +436,7 @@ const DEVK='alqama-dev';let DEV=Object.assign({key:'',rev:0},JSON.parse(localSto
 const hs=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0;return (h>>>0).toString(36)+'.'+t.length.toString(36)};
 let SENT=JSON.parse(localStorage.getItem('alqama-sent')||'{}'),OUT=JSON.parse(localStorage.getItem('alqama-out')||'[]');
 if(DB.v<8){DB.v=8;DB.audit=DB.audit||[]}
+if(DB.v<9){DB.v=9;if(!DB.settings.gClient)DB.settings.gClient='429724451925-2trmrfekqteo2tmtv6e7btdrfd6o2754.apps.googleusercontent.com'}
 {let mig=false;for(const k in SENT)if(typeof SENT[k]==='string'&&SENT[k].length>24){SENT[k]=hs(SENT[k]);mig=true}if(mig)localStorage.setItem('alqama-sent',JSON.stringify(SENT))}
 const KINDS={order:'orders',shift:'shifts',expense:'expenses',stock:'stock',customer:'customers',resv:'resv',disp:'disp',att:'att',supp:'supp',audit:'audit'};
 let cfgSnap=JSON.stringify([DB.settings,DB.menu,DB.cats]);
@@ -510,6 +511,28 @@ function pubData(){const used=new Set(DB.menu.filter(m=>m.on).map(m=>m.cat));con
   return {at:DB.at,order:!!DB.settings.qrOrder,cats:cats.map(c=>({name:c.title||c.name,en:c.en||'',icon:c.icon,mode:c.mode||'auto',img:c.img||''})),items:DB.menu.filter(m=>m.on&&cats.some(c=>c.name===m.cat)).map(m=>{const c=DB.cats.find(x=>x.name===m.cat);return {id:m.id,cat:c?(c.title||c.name):m.cat,name:m.name,en:m.en||'',price:m.price}})}}
 let pubState='',pubAt=0;async function publishMenu(){if(!DEV.key)return;if(!navigator.onLine){pubState='err';return schedulePublishLater()}pubState='busy';try{await rpc('pos_publish_menu',{p_key:DEV.key,p_pub:'alqama',p_data:pubData()});pubState='ok';pubAt=Date.now()}catch(e){pubState='err';schedulePublishLater()}if(view==='menu'&&!document.querySelector('.modal'))softRefresh()}
 function schedulePublishLater(){clearTimeout(pubT);pubT=setTimeout(publishMenu,15000)}
+/* ========== الدخول بحساب جوجل ========== */
+const G_CLIENT='429724451925-2trmrfekqteo2tmtv6e7btdrfd6o2754.apps.googleusercontent.com';
+let GS=JSON.parse(localStorage.getItem('alqama-gs')||'null');
+const gsSave=()=>localStorage.setItem('alqama-gs',JSON.stringify(GS));
+function gSignIn(intent){sessionStorage.setItem('alqama-gi',intent);location.href=SB_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)}
+async function gAuthTok(){if(!GS)return null;if(GS.exp>Date.now()+60e3)return GS.at;
+  const r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({refresh_token:GS.rt})});
+  if(!r.ok){GS=null;gsSave();return null}const j=await r.json();GS={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:(j.user||{}).email||GS.email};gsSave();return GS.at}
+async function rpcAuth(fn,body){const t=await gAuthTok();if(!t)throw new Error('سجّل دخول جوجل مرة ثانية');
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+t},body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text()||r.status);return r.json()}
+function gFromHash(){const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get('error')){history.replaceState(null,'',location.pathname);setTimeout(()=>toast('ما صار الدخول: '+(h.get('error_description')||h.get('error'))),500);return false}
+  if(!h.get('access_token'))return false;let email='';
+  try{email=JSON.parse(decodeURIComponent(escape(atob(h.get('access_token').split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))))).email||''}catch(e){}
+  GS={at:h.get('access_token'),rt:h.get('refresh_token'),exp:Date.now()+(+h.get('expires_in')||3600)*1000,email};gsSave();history.replaceState(null,'',location.pathname);return true}
+async function gAfter(){const intent=sessionStorage.getItem('alqama-gi')||'join';sessionStorage.removeItem('alqama-gi');
+  try{if(intent==='link'){if(!DEV.key)return toast('فعّل المزامنة أول');await rpcAuth('pos_google_link',{p_key:DEV.key});toast('✓ انربط '+(GS.email||'الحساب')+' بالكافيه');if(user&&view==='set')vSet();return}
+    const k=await rpcAuth('pos_google_key_for',{p_prefix:'alqama:'});
+    if(!k)return modal(`<h2>هذا الحساب مو مربوط</h2><p><b>${esc(GS.email||'')}</b> ما مربوط بكافيه القمة.</p><p class="muted">خلّي المدير يفتح الإعدادات ‹ الأجهزة والمزامنة ‹ «اربط حساب جوجل» ويدخل بنفس هذا الحساب. أو افتح رابط الربط.</p><div class="bar"><button class="ghost" id="x">تمام</button></div>`);
+    if(k===DEV.key)return toast('✓ هذا الجهاز مربوط أصلاً بالكافيه');
+    await joinStore(k)}catch(e){toast('ما صار: '+String(e.message||e).slice(0,120))}}
+function gLinked(){if(!DEV.key)return;rpc('pos_google_list',{p_key:DEV.key}).then(rows=>{const el=$('#glist');if(el)el.innerHTML=rows.length?rows.map(r=>`<div class="row" style="padding:6px 0"><span class="grow num" style="direction:ltr;text-align:right">${esc(r.email||'')}</span><span class="pill ok">مربوط</span></div>`).join(''):'<p class="muted" style="margin:0">ماكو حساب مربوط بعد.</p>'}).catch(()=>{})}
 const joinLink=()=>location.origin+location.pathname+'#join='+DEV.key;
 async function joinStore(key){
   try{await rpc('pos_pull',{p_key:key,p_since:0})}catch(e){return toast('الرابط مو صحيح أو ماكو نت')}
@@ -570,8 +593,8 @@ function renderLogin(){
   $('#root').innerHTML=`<div class="login"><img class="llogo" src="icon-192.png" alt=""><h1>${esc(DB.settings.name)}</h1><div class="muted">برنامج الكاشير · دخّل الرمز السري</div>
   <div class="dots" aria-label="${pin.length} من 4">${[0,1,2,3].map(i=>`<i class="${i<pin.length?'on':''}"></i>`).join('')}</div>
   <div class="keys">${[1,2,3,4,5,6,7,8,9,'C',0,'⌫'].map(k=>`<button data-k="${k}"${k==='⌫'?' aria-label="امسح"':k==='C'?' aria-label="امسح الكل"':''}>${k}</button>`).join('')}</div>
-  <div class="muted${lockLeft()?' err':''}" id="lerr" role="alert" style="min-height:24px">${lockLeft()?'محاولات كثيرة. انتظر '+lockLeft()+' ثانية':''}</div>${DEV.key?'<button class="ghost" id="gdisp" style="margin-top:14px">شاشة الزبون</button>':'<p class="muted" style="font-size:15px">جهاز جديد؟ افتح رابط الربط اللي يدزه المدير.</p>'}</div>`;
-  if($('#gdisp'))$('#gdisp').onclick=startDisplay;
+  <div class="muted${lockLeft()?' err':''}" id="lerr" role="alert" style="min-height:24px">${lockLeft()?'محاولات كثيرة. انتظر '+lockLeft()+' ثانية':''}</div>${DEV.key?'<button class="ghost" id="gdisp" style="margin-top:14px">شاشة الزبون</button>':'<button class="gold" id="gsin" style="margin-top:14px;min-width:240px"><b style="font-family:Arial;margin-inline-end:8px">G</b>الدخول بحساب جوجل</button><p class="muted" style="font-size:14px">جهاز جديد؟ ادخل بحساب جوجل المربوط بالكافيه، أو افتح رابط الربط.</p>'}</div>`;
+  if($('#gdisp'))$('#gdisp').onclick=startDisplay;if($('#gsin'))$('#gsin').onclick=()=>gSignIn('join');
   clearTimeout(lockT);if(lockLeft())lockT=setTimeout(()=>{if(!user&&!dispMode)renderLogin()},1000);
   document.querySelectorAll('.keys button').forEach(b=>b.onclick=()=>{
     const k=b.dataset.k;if(k==='C')pin='';else if(k==='⌫')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;
@@ -1035,7 +1058,7 @@ function vSet(){
   ecats:()=>`<div class="card"><p class="muted" style="margin-top:0">"مواد" تنحسب كلفة بضاعة، و"تشغيل" مصاريف عامة. هذا الفرق يطلع بالأرباح والخسائر. أجور العمال والأسطى إلها مبلغ يومي ينكتب وحده، غيّره من هنا.</p>
   ${S.ecats.map(c=>`<div class="row" style="margin:6px 0"><input data-ei="${c.id}" value="${esc(c.ic)}" style="width:52px;text-align:center;padding:4px"><input data-en="${c.id}" value="${esc(c.name)}" class="grow"><select data-et2="${c.id}" style="width:90px"><option value="cogs" ${c.type==='cogs'?'selected':''}>مواد</option><option value="op" ${c.type!=='cogs'?'selected':''}>تشغيل</option></select><button class="ghost xbtn" data-ex="${c.id}" aria-label="حذف">✕</button></div>${c.def!=null?`<div class="row" style="margin:-2px 0 10px;padding-inline-start:60px"><span class="muted grow">المبلغ اليومي</span><input data-ed="${c.id}" type="number" inputmode="numeric" value="${c.def}" style="width:120px"></div>`:''}`).join('')}
   <div class="quick"><button class="ghost" id="adde">+ نوع</button><button class="gold" id="savee">حفظ</button></div></div>`,
-  sync:()=>`<div class="card">${DEV.key?`<p style="margin-top:0">✅ مفعّلة. المنيو والطلبات والشفتات والمصاريف تنحفظ بالسحابة، ومنيو الزبائن يتحدث وحده. حتى تربط تلفون أو تابلت ثاني (مثلاً شاشة البار)، افتح هذا الرابط عليه من كروم. <b>الرابط مثل مفتاح المحل كله</b>، لا تدزه إلا لأجهزة الكافيه.</p><input readonly value="${esc(joinLink())}" class="num" style="font-size:15px"><div class="quick"><button class="ghost" id="cpl">نسخ الرابط</button><a class="ghost lbtn" href="https://wa.me/?text=${encodeURIComponent('رابط ربط كاشير القمة:\n'+joinLink())}" target="_blank" rel="noopener">إرسال بالواتساب</a></div><p class="muted">⚠️ الرابط مثل المفتاح، لا تدزه لأحد غريب.</p>`:`<p class="muted" style="margin-top:0">هسه البيانات بهذا الجهاز بس، ومنيو الزبائن ما يتحدث. إذا تفعّلها، كلشي ينحفظ بالسحابة (مجاناً) وتگدر تربط أكثر من جهاز، والبرنامج يبقى يشتغل بلا نت ويرفع بعدين.</p><div class="bar"><button class="gold" id="sync1">فعّل المزامنة</button></div>`}</div>`,
+  sync:()=>`<div class="card">${DEV.key?`<p style="margin-top:0">✅ مفعّلة. المنيو والطلبات والشفتات والمصاريف تنحفظ بالسحابة، ومنيو الزبائن يتحدث وحده. حتى تربط تلفون أو تابلت ثاني (مثلاً شاشة البار)، افتح هذا الرابط عليه من كروم. <b>الرابط مثل مفتاح المحل كله</b>، لا تدزه إلا لأجهزة الكافيه.</p><input readonly value="${esc(joinLink())}" class="num" style="font-size:15px"><div class="quick"><button class="ghost" id="cpl">نسخ الرابط</button><a class="ghost lbtn" href="https://wa.me/?text=${encodeURIComponent('رابط ربط كاشير القمة:\n'+joinLink())}" target="_blank" rel="noopener">إرسال بالواتساب</a></div><p class="muted">⚠️ الرابط مثل المفتاح، لا تدزه لأحد غريب.</p></div><div class="card"><h3>الدخول بحساب جوجل</h3><p class="muted" style="margin-top:0">بدل الرابط: اربط حساب جوجل (مثلاً حسابك وحساب أخوك)، وأي جهاز جديد يدخل بيه بضغطة ويبقى محفوظ.</p><div id="glist"><p class="muted" style="margin:0">…</p></div><div class="bar"><button class="gold" id="glink">اربط حساب جوجل</button></div>`:`<p class="muted" style="margin-top:0">هسه البيانات بهذا الجهاز بس، ومنيو الزبائن ما يتحدث. إذا تفعّلها، كلشي ينحفظ بالسحابة (مجاناً) وتگدر تربط أكثر من جهاز، والبرنامج يبقى يشتغل بلا نت ويرفع بعدين.</p><div class="bar"><button class="gold" id="sync1">فعّل المزامنة</button></div><p class="muted">الكافيه مفعّل بجهاز ثاني؟ <button class="ghost" id="gsin2" style="min-height:40px">ادخل بحساب جوجل</button></p>`}</div>`,
   maint:()=>`${maintCard()}<div class="card"><p class="muted" style="margin-top:0">شغلات تتكرر. لمن يجي موعدها تطلع تنبيه بشاشة الشفت وبعد الدخول.</p>
   ${(S.maint||[]).map(x=>`<div class="row" style="margin:6px 0"><input data-mon="${x.id}" type="checkbox" ${x.on!==false?'checked':''}><input data-mn2="${x.id}" value="${esc(x.name)}" class="grow"><span class="muted">كل</span><input data-mev="${x.id}" type="number" inputmode="numeric" value="${x.every}" style="width:64px"><span class="muted">يوم</span><button class="ghost xbtn" data-mx2="${x.id}">✕</button></div>`).join('')}
   <div class="quick"><button class="ghost" id="addmt">+ شغلة</button><button class="gold" id="savemt">حفظ</button></div></div>`,
@@ -1106,6 +1129,7 @@ function vSet(){
     if(new Set(nu.map(u=>u.pin)).size!==nu.length)return toast('أكو رمزين متشابهين');if(!nu.some(u=>u.role==='manager'))return toast('لازم يبقى مدير واحد على الأقل');
     S.users=nu;user=nu.find(u=>u.id===user.id)||user;save();toast('انحفظت الحسابات');vSet()});
   // المزامنة
+  on('#glink',()=>gSignIn('link'));on('#gsin2',()=>gSignIn('join'));if($('#glist'))gLinked();
   on('#sync1',()=>modal(`<h2>تفعيل المزامنة؟</h2><p>كل بيانات الكافيه ترتفع للسحابة وتگدر تربط أجهزة ثانية برابط.</p><div class="bar"><button class="gold" id="ok">فعّل</button><button class="ghost" id="x">لا</button></div>`,m=>m.querySelector('#ok').onclick=()=>{closeModal();enableSync()}));
   on('#cpl',()=>navigator.clipboard.writeText(joinLink()).then(()=>toast('انتسخ الرابط'),()=>toast('ما انتسخ')));
   // الطابعة
@@ -1626,7 +1650,7 @@ const printReceipt=(o,pre)=>doPrint(receiptLines(o,pre));
 const printShift=s=>doPrint(shiftLines(s));
 
 /* ========== تشغيل ========== */
-(async()=>{await hashOldPins();if(location.hash.startsWith('#join=')){const k=location.hash.slice(6);modal(`<h2>ربط هذا الجهاز بالكافيه؟</h2><p>المنيو والطلبات تنجاب من السحابة، والبيانات القديمة اللي على هذا الجهاز تنشال منه. قبلها ينحفظ ملف نسخة بالتنزيلات.</p><p class="muted">رابط الربط مثل مفتاح المحل: لا تدزه إلا لأجهزة الكافيه.</p><div class="bar"><button class="gold" id="ok">اربط</button><button class="ghost" id="x">لا</button></div>`,m=>m.querySelector('#ok').onclick=()=>{closeModal();joinStore(k)})}render();pull();if(DEV.key)schedulePublish()})();
+(async()=>{await hashOldPins();if(gFromHash()){render();await gAfter();pull();return}if(location.hash.startsWith('#join=')){const k=location.hash.slice(6);modal(`<h2>ربط هذا الجهاز بالكافيه؟</h2><p>المنيو والطلبات تنجاب من السحابة، والبيانات القديمة اللي على هذا الجهاز تنشال منه. قبلها ينحفظ ملف نسخة بالتنزيلات.</p><p class="muted">رابط الربط مثل مفتاح المحل: لا تدزه إلا لأجهزة الكافيه.</p><div class="bar"><button class="gold" id="ok">اربط</button><button class="ghost" id="x">لا</button></div>`,m=>m.querySelector('#ok').onclick=()=>{closeModal();joinStore(k)})}render();pull();if(DEV.key)schedulePublish()})();
 /* الكيبورد: Esc يسكّر النافذة، والأرقام تكتب الرمز السري (تابلت أو كيبورد بلوتوث) */
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&document.querySelector('.modal')){closeModal();return}
