@@ -49,7 +49,6 @@ header{text-align:center;padding:0 0 22px;position:relative}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(8,6,5,.6) 80%,#080605 100%),linear-gradient(90deg,#080605,transparent 6%,transparent 94%,#080605)}
 #lang{position:absolute;top:14px;inset-inline-end:14px;z-index:3;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--gold);background:rgba(8,6,5,.7);color:var(--gold2);font:700 15px Cairo,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
 #lang:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
-.cap{font:600 15px/1.3 Cairo,sans-serif;color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 header .menuw{margin:-58px 0 4px;position:relative;font-size:56px;text-shadow:0 0 18px rgba(245,226,168,.45)}
 header .tag{margin:0 0 12px}
@@ -67,31 +66,49 @@ nav div::-webkit-scrollbar{display:none}
 nav a{flex:none;color:var(--gold2);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:7px 16px;font-size:15px;font-weight:600;min-height:42px;display:flex;align-items:center;transition:.2s}
 nav a.on,nav a:hover,nav a:focus-visible{background:linear-gradient(180deg,#f5e2a8,#d4ad5c 60%,#a67d34);color:#1a1206;outline:none;border-color:transparent}
 
-main{max-width:640px;margin:auto;padding:30px 14px 10px;display:grid;gap:44px}
+main{max-width:640px;margin:auto;padding:30px 14px 10px;display:grid;gap:18px}
 section{position:relative;padding:44px 22px 24px;border-radius:26px;
- background:linear-gradient(180deg,rgba(30,23,14,.92),rgba(12,9,6,.95));
+ background:linear-gradient(180deg,rgba(30,23,14,.94),rgba(12,9,6,.96));
  border:1px solid var(--gold);box-shadow:0 10px 40px rgba(0,0,0,.55),0 0 22px rgba(212,173,92,.16)}
-section::before{content:"";position:absolute;inset:6px;border:1px solid rgba(212,173,92,.28);border-radius:21px;pointer-events:none}
+section::before{content:"";position:absolute;inset:6px;border:1px solid rgba(212,173,92,.28);border-radius:21px;pointer-events:none;z-index:2}
 .hd{position:absolute;top:-24px;right:50%;transform:translateX(50%);display:flex;align-items:center;gap:10px;white-space:nowrap;
  padding:7px 28px;border-radius:99px;color:#1c1307;background:linear-gradient(180deg,#f8e8b4,#d4ad5c 55%,#9e7630);box-shadow:0 0 18px rgba(245,226,168,.4),0 4px 10px rgba(0,0,0,.5)}
 .hd svg{width:22px;height:22px;flex:none}
 h2{margin:0;font:700 22px/1.2 Amiri,serif}
-.sub{font:600 13px/1 Cinzel,serif;letter-spacing:.14em;direction:ltr;opacity:.75}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
-.price{display:inline-flex;align-items:baseline;gap:6px;padding:6px 16px;border:1px solid var(--gold);border-radius:14px;background:rgba(212,173,92,.06)}
-.price b{font-size:30px;font-weight:800;line-height:1.1}
-.price small{font-size:14px;color:var(--gold2)}
+.cat{padding:0;overflow:hidden}
+.ban{position:relative;aspect-ratio:16/9;background:#0d0a07}
+.ban img,.ban svg.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ban::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,6,5,.15),transparent 40%,rgba(18,14,9,.7) 80%,#16110b)}
+.hw{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:12px;margin:-30px 14px 0}
+.hw::before,.hw::after{content:"";flex:1;height:1px;max-width:110px;background:linear-gradient(90deg,transparent,var(--gold))}
+.hw::after{background:linear-gradient(270deg,transparent,var(--gold))}
+.cat .hd{position:relative;top:auto;right:auto;transform:none;padding:10px 26px;gap:12px}
+.cat .hd svg{width:26px;height:26px}
+.cat h2{font-size:clamp(22px,6.4vw,28px)}
+.stamp{position:absolute;top:14px;inset-inline-end:14px;z-index:3;width:94px;height:94px;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1.05;
+ background:radial-gradient(circle at 35% 30%,#2a2015,#0b0806 70%);border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(8,6,5,.7),0 0 0 5px rgba(212,173,92,.6),0 6px 18px rgba(0,0,0,.6),inset 0 0 14px rgba(212,173,92,.25)}
+.stamp b{font-size:25px;font-weight:800}
+.stamp small{font-size:13px;color:var(--gold2);font-weight:600}
+.body{padding:16px 18px 22px}
+.cap{font:600 14px/1.3 Cairo,sans-serif;color:var(--mute);text-align:center;margin:0 0 12px}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid rgba(212,173,92,.16)}
-li:last-child{border-bottom:0}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chips li{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid rgba(212,173,92,.32);border-radius:14px;background:linear-gradient(180deg,rgba(212,173,92,.08),rgba(212,173,92,.02))}
 li::before{content:"";flex:none;width:7px;height:7px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 6px var(--gold)}
-.nm{flex:1;display:flex;flex-direction:column;line-height:1.3}
-.nm strong{font-size:18px;font-weight:700}
-.nm em{font:italic 500 16px/1.2 "Cormorant Garamond",serif;color:var(--mute);direction:ltr;text-align:right}
-.pp{flex:none;color:var(--gold2);font-weight:700;font-size:17px;border:1px solid var(--line);border-radius:99px;padding:1px 14px;min-width:74px;text-align:center}
-.note{color:var(--mute);font-size:15px;margin:4px 0 0;text-align:center}
-.solo{text-align:center}
-.solo .price{margin-top:6px}
+.nm{flex:1;line-height:1.3}
+.nm strong{font-size:17px;font-weight:700;color:var(--gold2);text-shadow:0 0 12px rgba(245,226,168,.15)}
+.rows li{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid rgba(212,173,92,.12)}
+.rows li:last-child{border-bottom:0}
+.rows li i{flex:1;align-self:center;border-bottom:1px dotted rgba(212,173,92,.4);margin-top:6px}
+.rows .nm{flex:none}
+.chips+.rows{margin-top:14px;border-top:1px solid rgba(212,173,92,.25);padding-top:4px}
+.pp{flex:none;color:var(--gold2);font-weight:800;font-size:17px;border:1px solid var(--line);border-radius:99px;padding:1px 14px;min-width:78px;text-align:center;background:rgba(212,173,92,.06)}
+.pp small{font-weight:600;font-size:12px;color:var(--mute)}
+.flr{display:flex;justify-content:center;color:var(--gold);opacity:.85}
+.flr svg{width:180px;height:26px}
+.deco{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.deco svg{position:absolute;color:var(--gold);opacity:.07}
+@media(max-width:360px){.chips{grid-template-columns:minmax(0,1fr)}}
 
 .contact{max-width:640px;margin:34px auto 0;width:calc(100% - 28px);padding:40px 20px 20px}
 .contact .row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(212,173,92,.16)}
@@ -122,6 +139,7 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
 </style>
 </head>
 <body>
+<div class="deco" aria-hidden="true" id="deco"></div>
 <header>
   <button id="lang" type="button">English</button>
   <div class="hero"><img src="hero.webp" alt="كافيه القمة Al-Qama" width="720" height="1080" fetchpriority="high" decoding="async"></div>
@@ -154,16 +172,16 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
     soda:'<path d="M7 4h10v17H7zM9 2h6M7 8h10"/>',
     water:'<path d="M12 2C9 7 6 10 6 14a6 6 0 0 0 12 0c0-4-3-7-6-12z"/>'
   };
+  I.cold=I.soda;
   const S=[
-    {id:'hookah',ar:'الأراكيل',en:'Hookah',price:3000,items:[['نعناع','Mint'],['علكة','Gum'],['نعناع وليمون','Mint & Lemon'],['تفاحتين','Double Apple'],['إنكليزي','English']]},
-    {id:'juice',ar:'العصائر الطبيعية',en:'Fresh Juices',price:2000,items:[['برتقال','Orange'],['موز','Banana'],['فراولة','Strawberry'],['بطيخ','Watermelon'],['أناناس','Pineapple'],['ليمون بالنعناع','Lemon & Mint'],['ليمون بالبرتقال','Lemon & Orange'],['موز بالفراولة','Banana & Strawberry'],['موز بالحليب','Banana & Milk']]},
-    {id:'mojito',ar:'موهيتو',en:'Mojito',price:2000,items:[['علكة','Gum'],['فراولة','Strawberry'],['بلو كوراساو','Blue Curaçao'],['كيوي','Kiwi'],['توت','Berry']]},
-    {id:'cocktail',ar:'عصير كوكتيل',en:'Cocktail Juice',price:3000,items:[]},
-    {id:'hot',ar:'المشروبات الساخنة',en:'Hot Drinks',items:[['شاي','Tea',500],['شاي بالليمون','Lemon Tea',1500],['نسكافيه','Nescafé',1000],['كابتشينو','Cappuccino',1000],['شاي كرك','Karak Tea',1000],['قهوة (مُرّة / حلوة)','Coffee (Bitter / Sweet)',1000],['هوت شوكليت','Hot Chocolate',1500]]},
-    {id:'soda',ar:'المشروبات الغازية',en:'Soft Drinks',price:500,items:[['بيبسي','Pepsi'],['سفن أب','7UP'],['راني','Rani'],['ديوو','Dew']]},
-    {id:'water',ar:'ماء',en:'Water',price:250,items:[]}
+    {id:'hookah',img:'img/hookah.webp',ar:'الأراكيل',en:'Hookah',price:3000,chips:[['نعناع','Mint'],['علكة','Gum'],['نعناع وليمون','Mint & Lemon'],['تفاحتين','Double Apple'],['إنكليزي','English']]},
+    {id:'juice',img:'img/juice.webp',ar:'العصائر الطبيعية',en:'Fresh Juices',price:2000,chips:[['برتقال','Orange'],['موز','Banana'],['فراولة','Strawberry'],['بطيخ','Watermelon'],['أناناس','Pineapple'],['ليمون بالنعناع','Lemon & Mint'],['ليمون بالبرتقال','Lemon & Orange'],['موز بالفراولة','Banana & Strawberry'],['موز بالحليب','Banana & Milk']],rows:[['عصير كوكتيل','Cocktail Juice',3000]]},
+    {id:'mojito',img:'img/mojito.webp',ar:'موهيتو',en:'Mojito',price:2000,chips:[['علكة','Gum'],['فراولة','Strawberry'],['بلو كوراساو','Blue Curaçao'],['كيوي','Kiwi'],['توت','Berry']]},
+    {id:'hot',img:'img/hot.webp',ar:'المشروبات الساخنة',en:'Hot Drinks',rows:[['شاي','Tea',500],['شاي بالليمون','Lemon Tea',1500],['نسكافيه','Nescafé',1000],['كابتشينو','Cappuccino',1000],['شاي كرك','Karak Tea',1000],['قهوة (مُرّة / حلوة)','Coffee (Bitter / Sweet)',1000],['هوت شوكليت','Hot Chocolate',1500]]},
+    {id:'cold',art:1,ar:'المشروبات الغازية والماء',en:'Soft Drinks & Water',price:500,chips:[['بيبسي','Pepsi'],['سفن أب','7UP'],['راني','Rani'],['ديوو','Dew']],rows:[['ماء','Water',250]]}
   ];
-  const T={ar:{dir:'rtl',cur:'جميع الأسعار بالدينار العراقي',iqd:'دينار',all:'السعر لكل الأنواع',btn:'English',nav:'الأقسام',q:'ابحث عن مشروب…',none:'ماكو نتيجة، جرّب اسم ثاني',top:'للأعلى',ct:'تواصل معنا',ph:'الهاتف',call:'اتصال',wa:'واتساب',mg:'الإدارة',mgn:'أحمد أبو اليسرى',loc:'الموقع',addr:'العمارة، كورنيش الإسكان، فوق مطعم أسماك الدكتور، قرب مستشفى الطفل',map:'الخريطة'},
+  const ART=`<svg class="art" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="cg" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#2a1f12"/><stop offset="1" stop-color="#070504"/></radialGradient><linearGradient id="cl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f8e8b4"/><stop offset="1" stop-color="#9e7630"/></linearGradient></defs><rect width="320" height="180" fill="url(#cg)"/><path d="M0 128 L320 112 M40 180 L120 116 M210 180 L260 114" stroke="#d4ad5c" stroke-opacity=".18" stroke-width=".8"/><g fill="none" stroke="url(#cl)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="92" y="62" width="34" height="62" rx="5"/><path d="M95 62 q14 -6 28 0 M92 74 h34 M92 112 h34"/><rect x="186" y="62" width="34" height="62" rx="5"/><path d="M189 62 q14 -6 28 0 M186 74 h34 M186 112 h34"/><path d="M148 124 h24 v-52 q0 -10 -6 -16 v-14 h-12 v14 q-6 6 -6 16 z"/><path d="M154 36 h12 M148 88 h24"/><rect x="72" y="114" width="14" height="12" rx="2" transform="rotate(-12 79 120)"/><rect x="230" y="116" width="13" height="11" rx="2" transform="rotate(10 236 121)"/><rect x="132" y="118" width="11" height="9" rx="2"/></g><g fill="#f5e2a8" fill-opacity=".5"><circle cx="100" cy="90" r="1.2"/><circle cx="117" cy="98" r="1"/><circle cx="196" cy="86" r="1.1"/><circle cx="211" cy="100" r="1"/><circle cx="158" cy="80" r="1"/></g></svg>`;
+  const T={ar:{dir:'rtl',cur:'جميع الأسعار بالدينار العراقي',iqd:'دينار',all:'السعر موحّد لكل الأنواع',btn:'English',nav:'الأقسام',q:'ابحث عن مشروب…',none:'ماكو نتيجة، جرّب اسم ثاني',top:'للأعلى',ct:'تواصل معنا',ph:'الهاتف',call:'اتصال',wa:'واتساب',mg:'الإدارة',mgn:'أحمد أبو اليسرى',loc:'الموقع',addr:'العمارة، كورنيش الإسكان، فوق مطعم أسماك الدكتور، قرب مستشفى الطفل',map:'الخريطة'},
            en:{dir:'ltr',cur:'All prices in Iraqi Dinar (IQD)',iqd:'IQD',all:'Same price for all flavours',btn:'عربي',nav:'Sections',q:'Search the menu…',none:'No results, try another name',top:'Back to top',ct:'Contact us',ph:'Phone',call:'Call',wa:'WhatsApp',mg:'Management',mgn:'Ahmed Abu Al-Yusra',loc:'Location',addr:'Amarah, Al-Iskan Corniche, above Al-Doctor Fish Restaurant, near the Children\'s Hospital',map:'Map'}};
   const nf=n=>n.toLocaleString('en-US');
   const icon=id=>`<svg viewBox="0 0 24 24" fill="${id==='water'?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[id]}</svg>`;
@@ -197,13 +215,16 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
     const pr=p=>`<span class="price"><b class="gold">${nf(p)}</b><small>${t.iqd}</small></span>`;
     document.getElementById('nav').innerHTML=S.map(s=>`<a href="#${s.id}">${icon(s.id)}${s[L]}</a>`).join('');
     qi.placeholder=t.q;qi.setAttribute('aria-label',t.q);noneEl.textContent=t.none;topB.setAttribute('aria-label',t.top);
+    const FL='<div class="flr" aria-hidden="true"><svg viewBox="0 0 180 26" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 13 H62 M118 13 H176"/><path d="M90 3 L100 13 L90 23 L80 13 Z" fill="currentColor" fill-opacity=".25"/><path d="M62 13 c8 -9 14 -9 18 0 c-4 9 -10 9 -18 0z M118 13 c-8 -9 -14 -9 -18 0 c4 9 10 9 18 0z"/><circle cx="4" cy="13" r="1.6" fill="currentColor"/><circle cx="176" cy="13" r="1.6" fill="currentColor"/></svg></div>';
+    const row=it=>`<li data-k="${norm(it[0]+' '+it[1])}"><span class="nm"><strong>${it[k]}</strong></span><i></i><span class="pp">${nf(it[2])}</span></li>`;
+    const chip=it=>`<li data-k="${norm(it[0]+' '+it[1])}"><span class="nm"><strong>${it[k]}</strong></span></li>`;
     document.getElementById('menu').innerHTML=S.map(s=>{
-      const head=`<div class="hd">${icon(s.id)}<h2>${s[L]}</h2></div>`;
-      if(!s.items.length) return `<section class="cat" data-k="${norm(s.ar+' '+s.en)}" id="${s.id}">${head}<div class="solo">${pr(s.price)}</div></section>`;
-      const top=s.price?`<div class="top"><span class="cap">${t.all}</span>${pr(s.price)}</div>`:'';
-      const li=s.items.map(it=>`<li data-k="${norm(it[0]+' '+it[1])}"><span class="nm"><strong>${it[k]}</strong></span>${it[2]?`<span class="pp">${nf(it[2])}</span>`:''}</li>`).join('');
-      return `<section class="cat" data-k="${norm(s.ar+' '+s.en)}" id="${s.id}">${head}${top}<ul>${li}</ul></section>`;
-    }).join('');
+      const ban=`<div class="ban">${s.art?ART:`<img src="${s.img}" alt="" loading="lazy" decoding="async" width="512" height="288">`}${s.price?`<div class="stamp"><b class="gold">${nf(s.price)}</b><small>${t.iqd}</small></div>`:''}</div>`;
+      const hd=`<div class="hw"><div class="hd">${icon(s.id)}<h2>${s[L]}</h2></div></div>`;
+      const ch=s.chips?`<p class="cap">${t.all}</p><ul class="chips">${s.chips.map(chip).join('')}</ul>`:'';
+      const rw=s.rows?`<ul class="rows">${s.rows.map(row).join('')}</ul>`:'';
+      return `<section class="cat" data-k="${norm(s.ar+' '+s.en)}" id="${s.id}">${ban}${hd}<div class="body">${ch}${rw}</div></section>`;
+    }).join(FL);
     const P='<path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',U='<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',M='<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>';
     const sv=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
         document.getElementById('contact').innerHTML=`<div class="hd">${sv(P)}<h2>${t.ct}</h2></div>
@@ -219,7 +240,13 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
     io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));const a=links.find(a=>a.classList.contains('on'));if(a){const n=a.parentElement;n.scrollBy({left:a.getBoundingClientRect().left-n.getBoundingClientRect().left-n.clientWidth/2+a.clientWidth/2,behavior:'smooth'})}}},{rootMargin:'-40% 0px -55% 0px'});
     document.querySelectorAll('section').forEach(s=>io.observe(s));
   }
+  {
+    const fr=(x,y,r,sc)=>{let p='<path d="M0 0 Q60 -20 130 10" fill="none" stroke="currentColor" stroke-width="2"/>';for(let i=1;i<14;i++){const t=i/14,px=130*t,py=-20*t*(1-t)*2+10*t*t,l=34*(1-t*.6);p+=`<path d="M${px} ${py} q${l*.4} ${-l*.9} ${l*.2} ${-l*1.4}" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M${px} ${py} q${l*.5} ${l*.7} ${l*.3} ${l*1.3}" fill="none" stroke="currentColor" stroke-width="1.6"/>`}return `<svg viewBox="-10 -60 160 120" style="${x};${y};width:${sc}px;transform:rotate(${r}deg)">${p}</svg>`};
+    const bean=(x,y,r)=>`<svg viewBox="0 0 20 28" style="${x};${y};width:26px;transform:rotate(${r}deg)"><ellipse cx="10" cy="14" rx="9" ry="13" fill="currentColor"/><path d="M10 2 C6 10 14 18 10 26" stroke="#080605" stroke-width="2" fill="none"/></svg>`;
+    document.getElementById('deco').innerHTML=fr('left:-60px','top:30%',20,300)+fr('right:-70px','top:62%',200,320)+fr('left:-50px','bottom:-30px',-25,260)+bean('right:8%','top:40%',30)+bean('left:6%','top:75%',-20)+bean('right:12%','bottom:8%',60);
+  }
   render();
+  if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el)requestAnimationFrame(()=>el.scrollIntoView())}
 }
 </script>
 </body>
