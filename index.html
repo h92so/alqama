@@ -198,7 +198,8 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
     water:'<path d="M12 2C9 7 6 10 6 14a6 6 0 0 0 12 0c0-4-3-7-6-12z"/>'
   };
   I.cold=I.soda;
-  const S=[
+  Object.assign(I,{coffee:'<path d="M5 8h12v5a6 6 0 0 1-12 0zM17 9h2a2 2 0 0 1 0 4h-2M8 2v3M12 2v3"/>',cake:'<path d="M4 21h16M5 21v-7h14v7M5 14c0-2 2-3 7-3s7 1 7 3M12 11V7M12 7c-1-1-1-2 0-4 1 2 1 3 0 4"/>',ice:'<path d="M8 11a4 4 0 1 1 8 0zM8 11l4 11 4-11"/>',food:'<path d="M3 14h18l-2 4H5zM4 14c0-5 4-8 8-8s8 3 8 8"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',leaf:'<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/>'});
+  let S=[
     {id:'hookah',img:'img/hookah.webp',ar:'الأراكيل',en:'Hookah',price:3000,chips:[['نعناع','Mint'],['علكة','Gum'],['نعناع وليمون','Mint & Lemon'],['تفاحتين','Double Apple'],['إنكليزي','English']]},
     {id:'juice',img:'img/juice.webp',ar:'العصائر الطبيعية',en:'Fresh Juices',price:2000,chips:[['برتقال','Orange'],['موز','Banana'],['فراولة','Strawberry'],['بطيخ','Watermelon'],['أناناس','Pineapple'],['ليمون بالنعناع','Lemon & Mint'],['ليمون بالبرتقال','Lemon & Orange'],['موز بالفراولة','Banana & Strawberry'],['موز بالحليب','Banana & Milk']],rows:[['عصير كوكتيل','Cocktail Juice',3000]]},
     {id:'mojito',img:'img/mojito.webp',ar:'موهيتو',en:'Mojito',price:2000,chips:[['علكة','Gum'],['فراولة','Strawberry'],['بلو كوراساو','Blue Curaçao'],['كيوي','Kiwi'],['توت','Berry']]},
@@ -245,14 +246,14 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
     document.getElementById('dev').innerHTML=`${t.dv}: <b>${t.dn}</b><br><span class="soc">${SOC}</span>`;
     document.querySelector('nav').setAttribute('aria-label',t.nav);
     const pr=p=>`<span class="price"><b class="gold">${nf(p)}</b><small>${t.iqd}</small></span>`;
-    document.getElementById('nav').innerHTML=S.map(s=>`<a href="#${s.id}">${icon(s.id)}${s[L]}</a>`).join('');
+    document.getElementById('nav').innerHTML=S.map(s=>`<a href="#${s.id}">${icon(s.ic||s.id)}${s[L]}</a>`).join('');
     qi.placeholder=t.q;qi.setAttribute('aria-label',t.q);noneEl.textContent=t.none;topB.setAttribute('aria-label',t.top);
     const FL='<div class="flr" aria-hidden="true"><svg viewBox="0 0 180 26" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 13 H62 M118 13 H176"/><path d="M90 3 L100 13 L90 23 L80 13 Z" fill="currentColor" fill-opacity=".25"/><path d="M62 13 c8 -9 14 -9 18 0 c-4 9 -10 9 -18 0z M118 13 c-8 -9 -14 -9 -18 0 c4 9 10 9 18 0z"/><circle cx="4" cy="13" r="1.6" fill="currentColor"/><circle cx="176" cy="13" r="1.6" fill="currentColor"/></svg></div>';
     const row=it=>`<li data-k="${norm(it[0]+' '+it[1])}"><span class="nm"><strong>${it[k]}</strong></span><i></i><span class="pp">${nf(it[2])}</span></li>`;
     const chip=it=>`<li data-k="${norm(it[0]+' '+it[1])}"><span class="nm"><strong>${it[k]}</strong></span></li>`;
     document.getElementById('menu').innerHTML=S.map(s=>{
       const ban=`<div class="ban">${s.art?ART:`<img src="${s.img}" alt="" loading="lazy" decoding="async" width="512" height="288">`}${s.price?`<div class="stamp"><b class="gold">${nf(s.price)}</b><small>${t.iqd}</small></div>`:''}</div>`;
-      const hd=`<div class="hw"><div class="hd">${icon(s.id)}<h2>${s[L]}</h2></div></div>`;
+      const hd=`<div class="hw"><div class="hd">${icon(s.ic||s.id)}<h2>${s[L]}</h2></div></div>`;
       const ch=s.chips?`<p class="cap">${t.all}</p><ul class="chips">${s.chips.map(chip).join('')}</ul>`:'';
       const rw=s.rows?`<ul class="rows">${s.rows.map(row).join('')}</ul>`:'';
       return `<section class="cat" data-k="${norm(s.ar+' '+s.en)}" id="${s.id}">${ban}${hd}<div class="body">${ch}${rw}</div></section>`;
@@ -278,6 +279,26 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
     document.getElementById('deco').innerHTML=fr('left:-60px','top:30%',20,300)+fr('right:-70px','top:62%',200,320)+fr('left:-50px','bottom:-30px',-25,260)+bean('right:8%','top:40%',30)+bean('left:6%','top:75%',-20)+bean('right:12%','bottom:8%',60);
   }
   render();
+  /* المنيو الحي: يقرا آخر أسعار وأصناف من الكاشير، وإذا ماكو نت يبقى على المحفوظ أو الثابت */
+  {
+    const SB='https://ieoqpzwhwduybqzrizbr.supabase.co',AK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imllb3Fwendod2R1eWJxenJpemJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDMwNjQsImV4cCI6MjExMjc3OTA2NH0.kAciYh0AzbSGEI4XOamegBqAl8sEGzb0hHXY3HnY6Q8';
+    const DIMG={hookah:'img/hookah.webp',juice:'img/juice.webp',mojito:'img/mojito.webp',hot:'img/hot.webp'};
+    const fromPub=d=>{const ids=new Set();return d.cats.map((c,ix)=>{const its=d.items.filter(i=>i.cat===c.name);if(!its.length)return null;
+      let id=c.icon==='soda'?'cold':c.icon;if(!id||ids.has(id))id='s'+ix;ids.add(id);
+      const sec={id,ic:I[c.icon]?c.icon:'cocktail',ar:c.name,en:c.en||c.name};
+      if(c.img)sec.img=c.img;else if(DIMG[c.icon])sec.img=DIMG[c.icon];else sec.art=1;
+      const cnt={};its.forEach(i=>cnt[i.price]=(cnt[i.price]||0)+1);const mp=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+      const lab=i=>[i.name,i.en||i.name];
+      if(c.mode!=='list'&&cnt[mp]>=3&&cnt[mp]/its.length>=.6){const ch=its.filter(i=>i.price===mp);const w=ch[0].name.split(' ')[0]+' ';const pre=ch.every(i=>i.name.startsWith(w)&&i.name.length>w.length)?w:'';
+        sec.price=mp;sec.chips=ch.map(i=>[i.name.slice(pre.length),i.en||i.name]);const rest=its.filter(i=>i.price!==mp);if(rest.length)sec.rows=rest.map(i=>[...lab(i),i.price])}
+      else sec.rows=its.map(i=>[...lab(i),i.price]);return sec}).filter(Boolean)};
+    const use=d=>{try{const n=fromPub(d);if(n.length){S=n;render()}}catch(e){}};
+    let cached=null;try{cached=JSON.parse(localStorage.getItem('alqama-pub')||'null')}catch(e){}
+    if(cached)use(cached);
+    const ac=new AbortController();setTimeout(()=>ac.abort(),5000);
+    fetch(SB+'/rest/v1/rpc/pos_menu',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',apikey:AK,Authorization:'Bearer '+AK},body:JSON.stringify({p_pub:'alqama'})})
+      .then(r=>r.ok?r.json():null).then(d=>{if(d&&d.cats&&(!cached||d.at!==cached.at)){use(d);try{localStorage.setItem('alqama-pub',JSON.stringify(d))}catch(e){}}}).catch(()=>{});
+  }
   if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el){el.classList.add('in')}if(el)setTimeout(()=>el.scrollIntoView({behavior:'instant',block:'start'}),200)}
 }
 </script>
