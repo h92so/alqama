@@ -249,8 +249,8 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
     document.getElementById('nav').innerHTML=S.map(s=>`<a href="#${s.id}">${icon(s.ic||s.id)}${s[L]}</a>`).join('');
     qi.placeholder=t.q;qi.setAttribute('aria-label',t.q);noneEl.textContent=t.none;topB.setAttribute('aria-label',t.top);
     const FL='<div class="flr" aria-hidden="true"><svg viewBox="0 0 180 26" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 13 H62 M118 13 H176"/><path d="M90 3 L100 13 L90 23 L80 13 Z" fill="currentColor" fill-opacity=".25"/><path d="M62 13 c8 -9 14 -9 18 0 c-4 9 -10 9 -18 0z M118 13 c-8 -9 -14 -9 -18 0 c4 9 10 9 18 0z"/><circle cx="4" cy="13" r="1.6" fill="currentColor"/><circle cx="176" cy="13" r="1.6" fill="currentColor"/></svg></div>';
-    const row=it=>`<li data-k="${norm(it[0]+' '+it[1])}"><span class="nm"><strong>${it[k]}</strong></span><i></i><span class="pp">${nf(it[2])}</span></li>`;
-    const chip=it=>`<li data-k="${norm(it[0]+' '+it[1])}"><span class="nm"><strong>${it[k]}</strong></span></li>`;
+    const row=it=>`<li data-k="${norm(it[0]+' '+it[1])}"${it[3]?` data-id="${it[3]}"`:''}><span class="nm"><strong>${it[k]}</strong></span><i></i><span class="pp">${nf(it[2])}</span></li>`;
+    const chip=it=>`<li data-k="${norm(it[0]+' '+it[1])}"${it[2]?` data-id="${it[2]}"`:''}><span class="nm"><strong>${it[k]}</strong></span></li>`;
     document.getElementById('menu').innerHTML=S.map(s=>{
       const ban=`<div class="ban">${s.art?ART:`<img src="${s.img}" alt="" loading="lazy" decoding="async" width="512" height="288">`}${s.price?`<div class="stamp"><b class="gold">${nf(s.price)}</b><small>${t.iqd}</small></div>`:''}</div>`;
       const hd=`<div class="hw"><div class="hd">${icon(s.ic||s.id)}<h2>${s[L]}</h2></div></div>`;
@@ -264,7 +264,7 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
       <div class="row"><span class="ic">${sv(P)}</span><span class="tx"><small>${t.ph}</small><b class="ltr">0770 555 4300</b></span><a class="btn" href="tel:+9647705554300">${t.call}</a></div>
       <div class="row"><span class="ic">${sv(U)}</span><span class="tx"><small>${t.mg}</small><b>${t.mgn}</b></span><a class="btn" href="https://wa.me/9647705554300">${t.wa}</a></div>
       <div class="row"><span class="ic">${sv(M)}</span><span class="tx"><small>${t.loc}</small><b>${t.addr}</b></span><a class="btn" href="https://www.google.com/maps?cid=6081693785104435982">${t.map}</a></div>`;
-    watch();filter();reveal();
+    watch();filter();reveal();if(window.__qrBadges)__qrBadges();
   }
   btn.addEventListener('click',()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('alqama-lang',L)}catch(e){}render()});
   function watch(){
@@ -279,6 +279,42 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
     document.getElementById('deco').innerHTML=fr('left:-60px','top:30%',20,300)+fr('right:-70px','top:62%',200,320)+fr('left:-50px','bottom:-30px',-25,260)+bean('right:8%','top:40%',30)+bean('left:6%','top:75%',-20)+bean('right:12%','bottom:8%',60);
   }
   render();
+  /* ===== طلب من الطاولة + تقييم ===== */
+  {
+    const SB='https://ieoqpzwhwduybqzrizbr.supabase.co',AK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imllb3Fwendod2R1eWJxenJpemJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDMwNjQsImV4cCI6MjExMjc3OTA2NH0.kAciYh0AzbSGEI4XOamegBqAl8sEGzb0hHXY3HnY6Q8';
+    const rpc=(fn,b)=>fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:AK,Authorization:'Bearer '+AK},body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||r.status);return j});
+    const Q=new URLSearchParams(location.search),TB=(Q.get('t')||'').replace(/\D/g,'').slice(0,3),RATE=Q.get('rate');
+    const TX={ar:{add:'اضغط على أي مشروب حتى تطلبه',cart:'طلبك',send:'أرسل الطلب',note:'ملاحظة للكاشير (اختياري)',tbl:'طاولة',sent:'وصل طلبك للكاشير ✓ ينتظر التأكيد',ok:'انقبل طلبك ✓ دقايق ويوصلك',no:'اعتذر الكاشير عن الطلب، اسأل الموظف',err:'ما وصل، جرّب مرة ثانية أو اطلب من الموظف',close:'رجوع',rate:'شلون كانت تجربتكم؟',rs:'أرسل التقييم',rd:'شكراً على تقييمكم 🌙',rn:'تعليق (اختياري)'},
+               en:{add:'Tap any drink to order',cart:'Your order',send:'Send order',note:'Note for the cashier (optional)',tbl:'Table',sent:'Order sent ✓ waiting for confirmation',ok:'Order accepted ✓ coming soon',no:'The cashier declined, please ask the staff',err:'Not sent, try again or ask the staff',close:'Back',rate:'How was your visit?',rs:'Send rating',rd:'Thank you for rating 🌙',rn:'Comment (optional)'}};
+    const tx=k=>(TX[L]||TX.ar)[k];
+    const css=document.createElement('style');css.textContent=`.ordbar{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:linear-gradient(180deg,#f5e2a8,#d4ad5c);color:#1a1208;font-weight:800;border:0;font:inherit;font-weight:800;font-size:16px;box-shadow:0 8px 28px rgba(0,0,0,.6)}.ordbar span{flex:1;text-align:start}
+    .ordhint{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:29;text-align:center;font-size:14px;padding:11px;border-radius:14px;background:rgba(23,17,11,.94);color:#f5e2a8;border:1px solid rgba(212,173,92,.45);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+    li.can{cursor:pointer}li.can:active{transform:scale(.97)}li[data-q]::after{content:attr(data-q);display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;margin-inline-start:6px;border-radius:99px;background:#f5e2a8;color:#1a1208;font-size:12px;font-weight:800}
+    .osh{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}.osh>div{background:#17110b;border:1px solid rgba(212,173,92,.35);border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom));color:#f7f0e3}
+    .osh h3{margin:0 0 10px;color:#f5e2a8}.osh .ol{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(212,173,92,.3)}.osh .ol b{flex:1}.osh button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:0 14px;background:#21180f;color:#f7f0e3;font-weight:700}.osh .q button{width:40px;padding:0;font-size:20px}
+    .osh textarea{width:100%;box-sizing:border-box;margin-top:10px;min-height:60px;border-radius:12px;border:1px solid rgba(212,173,92,.35);background:#0f0b07;color:#f7f0e3;padding:10px;font:inherit;font-size:16px}
+    .osh .go{width:100%;margin-top:12px;min-height:52px;background:linear-gradient(180deg,#f5e2a8,#d4ad5c);color:#1a1208}.osh .st{text-align:center;font-size:18px;padding:18px 0}.osh .stars{display:flex;justify-content:center;gap:6px;direction:ltr;margin:10px 0}.osh .stars button{font-size:40px;background:transparent;color:#5a4a30;width:54px}.osh .stars button.on{color:#f5e2a8}`;document.head.appendChild(css);
+    const cart={};let live=false,ITEMS={};
+    const sheet=html=>{let o=document.querySelector('.osh');if(!o){o=document.createElement('div');o.className='osh';o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o)}o.innerHTML='<div>'+html+'</div>';return o};
+    function badges(){if(!live)return;document.querySelectorAll('#menu li[data-id]').forEach(li=>{li.classList.add('can');const q=cart[li.dataset.id];if(q)li.dataset.q=q;else delete li.dataset.q});
+      let bar=document.querySelector('.ordbar');const n=Object.values(cart).reduce((a,b)=>a+b,0);
+      const hn=document.querySelector('.ordhint');if(hn)hn.hidden=!!n;if(!n){if(bar)bar.remove();return}if(!bar){bar=document.createElement('button');bar.className='ordbar';bar.onclick=openCart;document.body.appendChild(bar)}
+      const tot=Object.entries(cart).reduce((s,[id,q])=>s+(ITEMS[id]?ITEMS[id].price*q:0),0);bar.innerHTML=`<span>${tx('cart')} · ${n}</span><b>${nf(tot)}</b>`}
+    window.__qrBadges=badges;
+    function openCart(){const en=Object.entries(cart).filter(([id,q])=>q&&ITEMS[id]);const tot=en.reduce((s,[id,q])=>s+ITEMS[id].price*q,0);
+      const o=sheet(`<h3>${tx('cart')} · ${tx('tbl')} ${TB}</h3>${en.map(([id,q])=>`<div class="ol"><b>${L==='ar'?ITEMS[id].name:ITEMS[id].en||ITEMS[id].name}</b><span class="q"><button data-d="${id}">−</button> ${q} <button data-i="${id}">+</button></span><span>${nf(ITEMS[id].price*q)}</span></div>`).join('')}
+      <div class="ol"><b>${L==='ar'?'المجموع':'Total'}</b><b style="flex:none">${nf(tot)}</b></div><textarea id="on" placeholder="${tx('note')}" maxlength="200"></textarea><button class="go" id="os">${tx('send')}</button><button id="oc" style="width:100%;margin-top:8px">${tx('close')}</button>`);
+      o.querySelector('#oc').onclick=()=>o.remove();
+      o.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{cart[b.dataset.i]++;badges();openCart()});o.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{cart[b.dataset.d]--;if(!cart[b.dataset.d])delete cart[b.dataset.d];badges();Object.keys(cart).length?openCart():o.remove()});
+      o.querySelector('#os').onclick=e=>{e.target.disabled=true;rpc('pos_qr_order',{p_pub:'alqama',p_table:TB,p_items:en.map(([id,q])=>({id,q})),p_note:o.querySelector('#on').value.trim()}).then(id=>{for(const k in cart)delete cart[k];badges();status(id)}).catch(()=>{e.target.disabled=false;sheet(`<div class="st">${tx('err')}</div><button class="go" onclick="this.closest('.osh').remove()">${tx('close')}</button>`)})}}
+    function status(id){const o=sheet(`<div class="st" id="sst">${tx('sent')}</div><button class="go" id="sc">${tx('close')}</button>`);o.querySelector('#sc').onclick=()=>o.remove();
+      let n=0;const tk=setInterval(()=>{if(++n>60)return clearInterval(tk);rpc('pos_qr_status',{p_pub:'alqama',p_id:id}).then(s=>{const el=document.getElementById('sst');if(s==='ok'||s==='no'){clearInterval(tk);if(el)el.textContent=tx(s)}}).catch(()=>{})},5000)}
+    document.getElementById('menu').addEventListener('click',e=>{if(!live)return;const li=e.target.closest('li[data-id]');if(!li)return;cart[li.dataset.id]=(cart[li.dataset.id]||0)+1;badges();if(navigator.vibrate)navigator.vibrate(12)});
+    window.__qrLive=d=>{if(!TB||!d||!d.order||!d.items.some(i=>i.id))return;ITEMS={};d.items.forEach(i=>{if(i.id)ITEMS[i.id]=i});if(!live){live=true;const h=document.createElement('div');h.className='ordhint';h.textContent=`${tx('tbl')} ${TB} · ${tx('add')}`;document.body.appendChild(h)}badges()};
+    if(RATE&&/^[A-Za-z0-9_-]{4,40}$/.test(RATE)){let st=0;const o=sheet(`<h3 style="text-align:center">${tx('rate')}</h3><div class="stars">${[1,2,3,4,5].map(n=>`<button data-s="${n}">★</button>`).join('')}</div><textarea id="rn" placeholder="${tx('rn')}" maxlength="300"></textarea><button class="go" id="rs" disabled>${tx('rs')}</button>`);
+      o.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st=+b.dataset.s;o.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',+x.dataset.s<=st));o.querySelector('#rs').disabled=false});
+      o.querySelector('#rs').onclick=()=>rpc('pos_rate',{p_pub:'alqama',p_order:RATE,p_stars:st,p_note:o.querySelector('#rn').value.trim()}).then(()=>sheet(`<div class="st">${tx('rd')}</div><button class="go" onclick="this.closest('.osh').remove()">${tx('close')}</button>`)).catch(()=>sheet(`<div class="st">${tx('err')}</div>`))}
+  }
   /* المنيو الحي: يقرا آخر أسعار وأصناف من الكاشير، وإذا ماكو نت يبقى على المحفوظ أو الثابت */
   {
     const SB='https://ieoqpzwhwduybqzrizbr.supabase.co',AK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imllb3Fwendod2R1eWJxenJpemJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDMwNjQsImV4cCI6MjExMjc3OTA2NH0.kAciYh0AzbSGEI4XOamegBqAl8sEGzb0hHXY3HnY6Q8';
@@ -290,9 +326,9 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
       const cnt={};its.forEach(i=>cnt[i.price]=(cnt[i.price]||0)+1);const mp=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
       const lab=i=>[i.name,i.en||i.name];
       if(c.mode!=='list'&&cnt[mp]>=3&&cnt[mp]/its.length>=.6){const ch=its.filter(i=>i.price===mp);const w=ch[0].name.split(' ')[0]+' ';const pre=ch.every(i=>i.name.startsWith(w)&&i.name.length>w.length)?w:'';
-        sec.price=mp;sec.chips=ch.map(i=>[i.name.slice(pre.length),i.en||i.name]);const rest=its.filter(i=>i.price!==mp);if(rest.length)sec.rows=rest.map(i=>[pre&&i.name.startsWith(pre)?i.name.slice(pre.length):i.name,i.en||i.name,i.price])}
-      else sec.rows=its.map(i=>[...lab(i),i.price]);return sec}).filter(Boolean)};
-    const use=d=>{try{const n=fromPub(d);if(n.length){S=n;render()}}catch(e){}};
+        sec.price=mp;sec.chips=ch.map(i=>[i.name.slice(pre.length),i.en||i.name,i.id]);const rest=its.filter(i=>i.price!==mp);if(rest.length)sec.rows=rest.map(i=>[pre&&i.name.startsWith(pre)?i.name.slice(pre.length):i.name,i.en||i.name,i.price,i.id])}
+      else sec.rows=its.map(i=>[...lab(i),i.price,i.id]);return sec}).filter(Boolean)};
+    const use=d=>{try{const n=fromPub(d);if(n.length){S=n;render();if(window.__qrLive)__qrLive(d)}}catch(e){}};
     let cached=null;try{cached=JSON.parse(localStorage.getItem('alqama-pub')||'null')}catch(e){}
     if(cached)use(cached);
     const ac=new AbortController();setTimeout(()=>ac.abort(),5000);
