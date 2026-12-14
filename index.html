@@ -23,8 +23,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" href="cashier/fonts/cairo-arabic.woff2" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Great+Vibes&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Great+Vibes&display=swap"></noscript>
 <style>
+/* Cairo محلي (نفس ملفات الكاشير) حتى ما ينتظر Google Fonts */
+@font-face{font-family:Cairo;font-style:normal;font-weight:200 1000;font-display:swap;src:url(cashier/fonts/cairo-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:Cairo;font-style:normal;font-weight:200 1000;font-display:swap;src:url(cashier/fonts/cairo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:dark;--gold:#d4ad5c;--gold2:#f5e2a8;--gold3:#94702e;--ink:#f7f0e3;--mute:#b9a888;--line:rgba(212,173,92,.55)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:70px;scroll-behavior:smooth}
@@ -332,7 +337,11 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
       if(c.mode!=='list'&&cnt[mp]>=3&&cnt[mp]/its.length>=.6){const ch=its.filter(i=>i.price===mp);const w=ch[0].name.split(' ')[0]+' ';const pre=ch.every(i=>i.name.startsWith(w)&&i.name.length>w.length)?w:'';
         sec.price=mp;sec.chips=ch.map(i=>[i.name.slice(pre.length),i.en||i.name,i.id]);const rest=its.filter(i=>i.price!==mp);if(rest.length)sec.rows=rest.map(i=>[pre&&i.name.startsWith(pre)?i.name.slice(pre.length):i.name,i.en||i.name,i.price,i.id])}
       else sec.rows=its.map(i=>[...lab(i),i.price,i.id]);return sec}).filter(Boolean)};
-    const use=d=>{try{const n=fromPub(d);if(n.length){S=n;render();if(window.__qrLive)__qrLive(d)}}catch(e){}};
+    // كل نص جاي من السحابة ينهرب قبل ما ينعرض (حماية من HTML مزروع بأسماء الأصناف)
+    const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const okImg=x=>typeof x==='string'&&/^(img\/[\w.-]+|data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+\/=]+)$/.test(x)?x:'';
+    const clean=d=>({...d,cats:(d.cats||[]).map(c=>({name:E(c.name),en:E(c.en),icon:/^[a-z]{2,12}$/.test(c.icon||'')?c.icon:'',mode:c.mode==='list'?'list':'auto',img:okImg(c.img)})),items:(d.items||[]).map(i=>({id:/^[\w-]{1,40}$/.test(i.id||'')?i.id:'',cat:E(i.cat),name:E(i.name),en:E(i.en),price:Math.max(0,+i.price||0)}))});
+    const use=d0=>{try{const d=clean(d0);const n=fromPub(d);if(n.length){S=n;render();if(window.__qrLive)__qrLive(d)}}catch(e){}};
     let cached=null;try{cached=JSON.parse(localStorage.getItem('alqama-pub')||'null')}catch(e){}
     if(cached)use(cached);
     const ac=new AbortController();setTimeout(()=>ac.abort(),5000);
