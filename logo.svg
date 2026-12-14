@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbedc0"/><stop offset=".45" stop-color="#d9b25f"/><stop offset=".8" stop-color="#a67d34"/><stop offset="1" stop-color="#e4c27a"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#g)">
+    <!-- crown -->
+    <path d="M46 86 L38 38 L72 64 L100 20 L128 64 L162 38 L154 86 Z"/>
+    <circle cx="38" cy="34" r="6.5"/><circle cx="100" cy="15" r="7.5"/><circle cx="162" cy="34" r="6.5"/>
+    <rect x="44" y="90" width="112" height="9" rx="3"/>
+    <!-- cup -->
+    <path d="M56 110 H144 V122 C144 152 124 170 100 170 C76 170 56 152 56 122 Z"/>
+    <path d="M144 116 C170 114 172 148 142 150 L143 141 C158 140 158 124 144 125 Z"/>
+    <path d="M34 176 C60 186 140 186 166 176 C160 184 140 190 100 190 C60 190 40 184 34 176 Z"/>
+  </g>
+  <g fill="#0b0907">
+    <path d="M100 66 l8 8 l-8 8 l-8 -8 z"/>
+    <circle cx="70" cy="77" r="3.5"/><circle cx="130" cy="77" r="3.5"/>
+    <path d="M82 132 c6 -10 12 -10 18 0 c6 -10 12 -10 18 0 c-4 12 -12 18 -18 22 c-6 -4 -14 -10 -18 -22z" opacity=".85"/>
+  </g>
+</svg>

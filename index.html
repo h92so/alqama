@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>منيو كافيه القمة</title>
 <meta name="claude:search" content="منيو إلكتروني فاخر لكافيه يفتحه الزبون من QR على الطاولة. خلفية رخام أسود بلمسات ذهبية، شعار تاج وكوب، كل قسم ببطاقة مستقلة: الأراكيل، العصائر الطبيعية، الموهيتو، عصير الكوكتيل، المشروبات الساخنة والغازية والماء، مع زر تبديل بين العربي والإنجليزي والأسعار بالدينار.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23080605'/%3E%3Cg fill='none' stroke='%23d4ad5c' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M24 44 L28 20 L40 33 L50 14 L60 33 L72 20 L76 44 Z'/%3E%3Cpath d='M30 54 H70 V62 C70 74 61 82 50 82 C39 82 30 74 30 62 Z'/%3E%3Cpath d='M70 57 C81 57 81 71 68 71'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23080605'/%3E%3Cg fill='none' stroke='%23d4ad5c' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M24 44 L28 20 L40 33 L50 14 L60 33 L72 20 L76 44 Z'/%3E%3Cpath d='M30 54 H70 V62 C70 74 61 82 50 82 C39 82 30 74 30 62 Z'/%3E%3Cpath d='M70 57 C81 57 81 71 68 71'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#080605">
 <link rel="preload" as="image" href="hero.webp" fetchpriority="high">
 <meta name="description" content="منيو كافيه القمة – عصائر طبيعية، موهيتو، أراكيل، مشروبات ساخنة وغازية. كورنيش الإسكان، العمارة.">
@@ -133,6 +134,17 @@ nav a svg{width:17px;height:17px;margin-inline-end:6px;flex:none}
 #top svg{width:22px;height:22px}
 #top:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 .hide{display:none!important}
+.flogo{width:110px;height:110px;filter:drop-shadow(0 0 18px rgba(245,226,168,.35))}
+.js .cat,.js .flr,.js .contact,.js .flogo{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .flr{transform:scaleX(.3)}
+.js .in{opacity:1;transform:none}
+.cat .ban img{transform:scale(1.08);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.cat.in .ban img{transform:none}
+.cat .stamp{transform:scale(.6) rotate(-20deg);opacity:0;transition:transform .6s .35s cubic-bezier(.3,1.6,.5,1),opacity .4s .35s}
+.cat.in .stamp,.no-anim .stamp{transform:none;opacity:1}
+.cat .chips li,.cat .rows li{opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s}
+.cat.in li{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.js .cat,.js .flr,.js .contact,.js .flogo,.cat .stamp,.cat .ban img,.cat li{opacity:1!important;transform:none!important;transition:none!important}}
 .cur{color:var(--mute);font-size:14px;text-align:center;margin:26px 0 0}
 footer{text-align:center;padding:16px 16px 40px}
 footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2);direction:ltr}
@@ -157,12 +169,15 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
 <section id="contact" class="contact"></section>
 <button id="top" type="button" aria-label="للأعلى" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <footer>
-  <div class="orn"><b></b></div>
+  <img class="flogo" src="logo.svg" alt="شعار كافيه القمة" width="110" height="110" loading="lazy">
   <p>Al-Qama ..<br>More Than Coffee</p>
 </footer>
 
 <script>
 {
+  document.documentElement.classList.add('js');
+  const rv='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target)}},{rootMargin:'0px 0px -6% 0px'}):null;
+  const reveal=()=>{document.querySelectorAll('.cat,.flr,.contact,.flogo').forEach(el=>{if(!rv){el.classList.add('in');return}if(!el.classList.contains('in'))rv.observe(el)});document.querySelectorAll('.cat').forEach(c=>c.querySelectorAll('li').forEach((li,i)=>li.style.transitionDelay=(0.25+i*0.04)+'s'))};
   const I={
     hookah:'<path d="M12 2v5M9 7h6M10 7l-1 4h6l-1-4M12 11v4M8 22c0-4 1-7 4-7s4 3 4 7zM16 17c3 0 4 2 5 4"/>',
     juice:'<path d="M6 6h12l-1.5 16h-9zM13 6l3-4"/>',
@@ -231,7 +246,7 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
       <div class="row"><span class="ic">${sv(P)}</span><span class="tx"><small>${t.ph}</small><b class="ltr">0770 555 4300</b></span><a class="btn" href="tel:+9647705554300">${t.call}</a></div>
       <div class="row"><span class="ic">${sv(U)}</span><span class="tx"><small>${t.mg}</small><b>${t.mgn}</b></span><a class="btn" href="https://wa.me/9647705554300">${t.wa}</a></div>
       <div class="row"><span class="ic">${sv(M)}</span><span class="tx"><small>${t.loc}</small><b>${t.addr}</b></span><a class="btn" href="https://www.google.com/maps?cid=6081693785104435982">${t.map}</a></div>`;
-    watch();filter();
+    watch();filter();reveal();
   }
   btn.addEventListener('click',()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('alqama-lang',L)}catch(e){}render()});
   function watch(){
@@ -246,7 +261,7 @@ footer p{margin:10px 0 0;font:36px/1.15 "Great Vibes",cursive;color:var(--gold2)
     document.getElementById('deco').innerHTML=fr('left:-60px','top:30%',20,300)+fr('right:-70px','top:62%',200,320)+fr('left:-50px','bottom:-30px',-25,260)+bean('right:8%','top:40%',30)+bean('left:6%','top:75%',-20)+bean('right:12%','bottom:8%',60);
   }
   render();
-  if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el)setTimeout(()=>el.scrollIntoView({behavior:'instant',block:'start'}),200)}
+  if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el){el.classList.add('in')}if(el)setTimeout(()=>el.scrollIntoView({behavior:'instant',block:'start'}),200)}
 }
 </script>
 </body>
